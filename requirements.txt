@@ -1,0 +1,12 @@
+# Pinned versions of the reviewed run (Python 3.13). Also needs the Tesseract binary:
+#   Windows: https://github.com/UB-Mannheim/tesseract/wiki   Linux: apt install tesseract-ocr   macOS: brew install tesseract
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+pillow==13.0.0
+pymupdf==2.2
+pytesseract==0.3.13
+reportlab==5.1.2
+python-docx==1.2.0
+openpyxl==3.1.5
+python-pptx==1.0.2

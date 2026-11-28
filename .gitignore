@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.idea/
+data/*
+!data/manifest.csv
+!data/extracted.jsonl
+data_quick/
+results_quick/
+cache/*
+!cache/llm_cache.jsonl
+.env
+# real specimen documents stay local unless you have checked their licence and PII
+realset/*/
+!realset/README.md
