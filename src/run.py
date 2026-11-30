@@ -137,7 +137,7 @@ def write_preds(path, out):
         w.writerow(["path", "fmt", "label", "pred", "tier", "reason", "llm_mode", "llm_pred", "cost_rs"])
         for o in out:
             w.writerow([o["path"], o["fmt"], o["label"], "" if o["pred"] is None else o["pred"], o["tier"], o["reason"],
-                        o.get("llm_mode") or "", "" if o.get("llm_pred") is None else o["llm_pred"], f"{o['cost']:.6f}"])
+                        o.get("llm_mode") or "", "" if o.get("llm_pred") is None else o["llm_pred"], f"{o['cost']:.9f}"])
 
 
 def prep_split(docs, split, seed=11):
@@ -170,7 +170,7 @@ def main():
     Xtr = [PL.norm(d["text"]) for d in tr]; ytr = np.array([d["label"] for d in tr]); gtr = np.array([d["template"] for d in tr])
 
     t = time.perf_counter(); cas = PL.Cascade().fit(Xtr, ytr, gtr); train_secs = time.perf_counter() - t
-    tr_ids = [d["path"] for d in tr]
+    tr_ids = [d["sha256"] for d in tr]   # content checksum: never the file name
     P2, P3, s2, s3 = cas.local_scores([d["text"] for d in te])
     os.makedirs(os.path.join(a.out, "..", "cache"), exist_ok=True)
     # pilot-measured mandatory cost per format (read + extraction), used as the controller's prior
@@ -252,6 +252,7 @@ def main():
                                  adapt=ad, start_level=cas.max_level)
         m = metrics(out, byp); m["trace"] = ctl.trace; m["budget"] = ctl.B; m["under_budget"] = m["cost_total"] <= ctl.B
         R[nm] = m
+        write_preds(os.path.join(a.out, f"preds_{nm}.csv"), out)
         print(f"{nm:34s} F1e2e={m['macro_f1_e2e']:.3f} critRec={m['min_crit_recall_e2e']:.3f}/{m['min_crit_recall_strict']:.3f} human={m['human_pct']*100:.1f}% Rs/doc={m['cost_per_doc']:.5f} budget/doc={ctl.B/len(te):.5f} under={m['under_budget']}")
 
     # robustness: degrade test text (drop 35% of words incl. titles, 3% char noise) and rerun

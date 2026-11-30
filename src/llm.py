@@ -23,6 +23,30 @@ import base64, hashlib, io, json, os, random, re, time, urllib.error, urllib.req
 
 from classes import CLASS_NAMES, CONFUSABLE, N_CLASSES
 
+
+def load_dotenv(path=None):
+    """Read KEY=VALUE lines from the repo's .env into os.environ (no extra dependency).
+    Variables already set in the shell win.  Blank lines and # comments are ignored;
+    surrounding quotes are stripped.  Returns the names it set."""
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
+    if not os.path.exists(path):
+        return []
+    set_ = []
+    with open(path, encoding="utf-8-sig") as fh:
+        for ln in fh:
+            ln = ln.strip()
+            if not ln or ln.startswith("#") or "=" not in ln:
+                continue
+            k, v = ln.split("=", 1)
+            k = k.strip().removeprefix("export ").strip()
+            v = v.split(" #", 1)[0].strip().strip('"').strip("'")
+            if k and k not in os.environ:
+                os.environ[k] = v; set_.append(k)
+    return set_
+
+
+load_dotenv()
+
 PROMPT_VERSION = "v2"
 SNIPPET_CHARS = 2400
 OUT_TOKENS = 15          # typical reply length, used only for estimates
@@ -164,14 +188,14 @@ class ApiLLM:
     """OpenAI-compatible chat endpoint with retries, cache, metered usage and a spend cap."""
 
     def __init__(self, url=None, key=None, model=None, vision_model=None, cache_path=None,
-                 max_rs=None, retries=5, timeout=60, opener=None):
+                 max_rs=None, retries=8, timeout=60, opener=None, max_delay=30.0):
         self.url = url or os.environ["LLM_API_URL"]
         self.key = key if key is not None else os.environ.get("LLM_API_KEY", "")
         self.model = model or os.environ.get("LLM_MODEL", "gpt-4o-mini")
         self.vision_model = vision_model or os.environ.get("LLM_VISION_MODEL", self.model)
         self.name = f"api:{self.model}"
         self.max_rs = float(max_rs if max_rs is not None else os.environ.get("LLM_MAX_RS", 500))
-        self.retries, self.timeout = retries, timeout
+        self.retries, self.timeout, self.max_delay = retries, timeout, max_delay   # 1+2+4+8+16+30+30 s: outlasts a per-minute rate limit
         self._open = opener or urllib.request.urlopen
         here = os.path.dirname(os.path.abspath(__file__))
         self.cache_path = cache_path or os.environ.get("LLM_CACHE", os.path.join(here, "..", "cache", "llm_cache.jsonl"))
@@ -186,6 +210,7 @@ class ApiLLM:
                         pass
         self.spent_rs = 0.0          # new (uncached) spend in this process
         self.calls = self.cache_hits = self.errors = 0
+        self.last_error = None; self.error_log = []
         self.last_usage = None; self.last_raw = None; self.last_cached = False
 
     # -------------------------------------------------------------- internals
@@ -207,14 +232,14 @@ class ApiLLM:
                     if attempt == self.retries - 1:
                         raise
                     ra = e.headers.get("Retry-After") if e.headers else None
-                    time.sleep(float(ra) if ra and ra.replace(".", "").isdigit() else delay)
-                    delay *= 2
+                    time.sleep(min(float(ra), 60.0) if ra and ra.replace(".", "").isdigit() else delay)
+                    delay = min(delay * 2, self.max_delay)
                     continue
                 raise
             except (urllib.error.URLError, TimeoutError, ConnectionError):
                 if attempt == self.retries - 1:
                     raise
-                time.sleep(delay); delay *= 2
+                time.sleep(delay); delay = min(delay * 2, self.max_delay)
 
     def _call(self, mode, model, build, payload_hash):
         """build() -> (messages, estimated input tokens); only called on a cache miss."""
@@ -263,14 +288,22 @@ class ApiLLM:
                 raw = self._call("text", self.model, build, hashlib.sha256(user_p.encode()).hexdigest())
         except (SpendCapReached, ReplayMiss):
             raise
-        except Exception:
-            self.errors += 1; self.last_usage = None; self.last_raw = None
+        except Exception as e:
+            msg = f"{type(e).__name__}: {e}"
+            if isinstance(e, urllib.error.HTTPError):
+                try:
+                    msg += " " + e.read()[:200].decode(errors="ignore")
+                except Exception:
+                    pass
+            self.errors += 1; self.last_usage = None; self.last_raw = None; self.last_error = msg
+            self.error_log.append(msg)
             return None, False          # failed call -> human review
         return parse_response(raw)
 
     def stats(self):
         return dict(model=self.model, vision_model=self.vision_model, prompt_version=PROMPT_VERSION,
                     new_calls=self.calls, cache_hits=self.cache_hits, errors=self.errors,
+                    error_kinds=dict(__import__("collections").Counter(m.split(":")[0] + (" " + m.split()[2] if m.startswith("HTTPError") and len(m.split()) > 2 else "") for m in self.error_log)),
                     new_spend_rs_at_brief_rates=round(self.spent_rs, 4), cap_rs=self.max_rs,
                     date=time.strftime("%Y-%m-%d"))
 

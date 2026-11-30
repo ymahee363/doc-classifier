@@ -162,6 +162,7 @@ class Cascade:
             if len(fired) >= 15 and np.mean(y[fired] == c) >= 0.99:
                 self.rules_ok.add(c)
         self.fast, self.strong = Fast().fit(X, y), Strong().fit(X, y)
+        self.vocab = None                      # rebuilt lazily by ocr_quality()
         self.train_secs = time.perf_counter() - t0
         return self
 
@@ -295,6 +296,21 @@ def fit_ceiling(cas, X, y, ids, llm):
     return cas.max_level
 
 
+# OCR-quality gate.  Share of OCR'd words (3+ letters) that appear in the training
+# vocabulary.  On TRAIN scans the median is 0.98 and only 2.1% fall below 0.5, so
+# < 0.5 means Tesseract produced mostly garbage.  Found by the real-LLM run: Gemini
+# was 34% right on escalated garbled-OCR text but 24/24 on page images.
+OCR_GARBAGE_Q = 0.5
+_WORD = re.compile(r"[a-z]{3,}")
+
+
+def ocr_quality(cas, text):
+    if getattr(cas, "vocab", None) is None:
+        cas.vocab = {w for w in cas.fast.v.vocabulary_ if " " not in w}
+    toks = _WORD.findall(text.lower())
+    return sum(w in cas.vocab for w in toks) / len(toks) if toks else 0.0
+
+
 def _llm_cost(llm, est):
     u = getattr(llm, "last_usage", None)
     ti, to = u if u else est
@@ -330,9 +346,11 @@ def run_stream(cas, docs, P2, P3, s2, s3, llm, budget, prior_cost_by_fmt, start_
         pred = tier = None; reason = ""
         if d["route"] == "error":
             tier, reason = "T5 human", "corrupt/unreadable file"
-        elif d["low_text"]:                             # no readable text -> vision LLM
+        elif d["low_text"] and d["route"] != "ocr":     # non-image file with no text: nothing a model can read
+            tier, reason = "T5 human", "no text in a non-image file"
+        elif d["low_text"]:                             # scan with no readable text -> vision LLM
             if use_llm and ctl.llm_enabled:
-                p, ok = llm.classify(d["path"], d["text"], d["label"], vision=True, image_path=d.get("file", d["path"]),
+                p, ok = llm.classify(d["sha256"], d["text"], d["label"], vision=True, image_path=d.get("file", d["path"]),
                                      **({"content_hash": d["sha256"]} if isinstance(llm, L.ApiLLM) else {}))
                 lc, met = _llm_cost(llm, L.vision_call_tokens()); lc *= pm
                 ctl.charge(lc); rec["cost"] += lc; rec["c_llm"] += lc; rec["metered"] = met
@@ -349,8 +367,17 @@ def run_stream(cas, docs, P2, P3, s2, s3, llm, budget, prior_cost_by_fmt, start_
                 reason = "local accept"
             elif injection_guard and L.injection_flag(d["text"]):
                 tier, reason = "T5 human", "possible prompt injection"
+            elif use_llm and ctl.llm_enabled and d["route"] == "ocr" and ocr_quality(cas, d["text"]) < OCR_GARBAGE_Q:
+                # OCR produced mostly non-words: the text LLM could only guess, so show it the page instead
+                p, ok = llm.classify(d["sha256"], d["text"], d["label"], vision=True, image_path=d.get("file", d["path"]),
+                                     **({"content_hash": d["sha256"]} if isinstance(llm, L.ApiLLM) else {}))
+                lc, met = _llm_cost(llm, L.vision_call_tokens()); lc *= pm
+                ctl.charge(lc); rec["cost"] += lc; rec["c_llm"] += lc; rec["metered"] = met
+                rec["llm_pred"], rec["llm_mode"] = p, "vision"
+                pred, tier = (p, "T4 vision-LLM") if ok else (None, "T5 human")
+                reason = "garbled OCR; vision LLM confident" if ok else "garbled OCR; vision LLM unsure"
             elif use_llm and ctl.llm_enabled:
-                p, ok = llm.classify(d["path"], d["text"], d["label"])
+                p, ok = llm.classify(d["sha256"], d["text"], d["label"])
                 lc, met = _llm_cost(llm, L.text_call_tokens(d["text"])); lc *= pm
                 ctl.charge(lc); rec["cost"] += lc; rec["c_llm"] += lc; rec["metered"] = met
                 rec["llm_pred"], rec["llm_mode"] = p, "text"

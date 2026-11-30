@@ -18,7 +18,7 @@ Or open `docclass_colab.ipynb` in Colab.
 
 ### Using a real LLM
 
-The LLM stage talks to any OpenAI-compatible endpoint:
+The easiest setup is to copy `.env.example` to `.env` and fill in your key (`copy .env.example .env` on Windows). Every script loads it automatically, and `.env` is git-ignored. Variables set in the shell take precedence. Or set them directly. The LLM stage talks to any OpenAI-compatible endpoint:
 
 ```bash
 export LLM_API_URL=https://api.openai.com/v1/chat/completions   # or Azure, vLLM, Ollama, ...

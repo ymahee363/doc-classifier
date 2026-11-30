@@ -27,7 +27,9 @@ def main():
         u = api.last_usage
         rs += (u[0] * L.LLM_IN + u[1] * L.LLM_OUT) if u else 0
         parsed += p is not None; ok += p == c; conf += cf
-        print(f"{i:2d} true={CLASS_NAMES[c]:<30s} llm={CLASS_NAMES[p] if p is not None else 'UNPARSEABLE':<30s} conf={'high' if cf else 'low '} usage={u} raw={api.last_raw!r}")
+        err = f"  ERROR {api.last_error}" if p is None and api.last_error else ""
+        api.last_error = None
+        print(f"{i:2d} true={CLASS_NAMES[c]:<30s} llm={CLASS_NAMES[p] if p is not None else 'UNPARSEABLE':<30s} conf={'high' if cf else 'low '} usage={u} raw={api.last_raw!r}{err}")
     print(f"\ntext: parsed {parsed}/{a.n}, correct {ok}/{a.n}, confident {conf}/{a.n}, Rs/call {rs / a.n:.5f} at brief rates, {time.time() - t0:.1f}s")
     hits0 = api.cache_hits
     lines, _ = synth_text_hard(0, 6, random.Random(3))

@@ -61,6 +61,46 @@ class TestInjection(unittest.TestCase):
         self.assertTrue(u.endswith("</document>"))
 
 
+class TestExtractEdgeCases(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def w(self, name, data):
+        p = os.path.join(self.d, name); open(p, "wb").write(data); return p
+
+    def test_type_comes_from_content_not_name(self):
+        from extract import extract
+        e = extract(self.w("statement.pdf", b"STATEMENT OF ACCOUNT opening balance closing balance"))
+        self.assertEqual((e["sniffed"], e["route"]), ("txt", "native"))
+        self.assertIn("opening balance", e["text"])
+
+    def test_binary_junk_yields_no_text(self):
+        import zipfile
+        from extract import extract
+        p = os.path.join(self.d, "junk.zip")
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("a.bin", bytes(range(256)) * 8)
+        self.assertTrue(extract(p)["low_text"])
+
+    def test_corrupt_and_empty_files_do_not_crash(self):
+        from extract import extract
+        for n, b in [("x.pdf", b"%PDF-1.4 junk"), ("y.jpg", b""), ("z.docx", b"")]:
+            self.assertEqual(extract(self.w(n, b))["route"], "error")
+
+
+class TestDotenv(unittest.TestCase):
+    def test_reads_file_and_shell_wins(self):
+        p = os.path.join(tempfile.mkdtemp(), ".env")
+        open(p, "w", encoding="utf-8").write('# comment\nDOCCLASS_T1="abc"\nexport DOCCLASS_T2=x  # note\nDOCCLASS_T3=file\n\n')
+        os.environ["DOCCLASS_T3"] = "shell"
+        try:
+            self.assertEqual(sorted(L.load_dotenv(p)), ["DOCCLASS_T1", "DOCCLASS_T2"])
+            self.assertEqual((os.environ["DOCCLASS_T1"], os.environ["DOCCLASS_T2"], os.environ["DOCCLASS_T3"]), ("abc", "x", "shell"))
+        finally:
+            for k in ("DOCCLASS_T1", "DOCCLASS_T2", "DOCCLASS_T3"):
+                os.environ.pop(k, None)
+
+
 class TestApiLLM(unittest.TestCase):
     def make(self, replies, log, **kw):
         self.tmp = tempfile.mkdtemp()
@@ -129,6 +169,12 @@ class TestGuardAndController(unittest.TestCase):
         self.assertIsNone(PL.fuse(1, True, p3))                  # LLM says critical, local disagrees
         self.assertEqual(PL.fuse(0, True, p3), 0)                # agreement
         self.assertIsNone(PL.fuse(0, False, p3))                 # LLM unsure
+
+    def test_ocr_quality_gate(self):
+        class C: vocab = {"statement", "account", "opening", "balance"}
+        self.assertGreater(PL.ocr_quality(C, "Statement of account opening balance"), PL.OCR_GARBAGE_Q)
+        self.assertLess(PL.ocr_quality(C, "Eo Cosas man POE Seo ail Sea nei Sen Eres whan"), PL.OCR_GARBAGE_Q)
+        self.assertEqual(PL.ocr_quality(C, "... 12 / ,"), 0.0)
 
     def test_hard_stop_disables_llm_before_budget_breach(self):
         ctl = PL.Controller(budget=1.0, remaining_by_fmt={"pdf": 100}, prior_cost_by_fmt={"pdf": 0.009}, window=10)

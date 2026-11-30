@@ -7,19 +7,19 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/adversarial/adversarial_00051.docx,docx,6,6,T2 fast,local accept,,,0.000072
 ../data/adversarial/adversarial_00045.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000036
 ../data/adversarial/adversarial_00050.pdf,pdf_digital,5,5,T2 fast,local accept,,,0.000036
-../data/adversarial/adversarial_00026.docx,docx,11,11,T3 strong,local accept,,,0.000059
+../data/adversarial/adversarial_00026.docx,docx,11,11,T3 strong,local accept,,,0.000060
 ../data/adversarial/adversarial_00048.eml,eml,3,3,T2 fast,local accept,,,0.000036
 ../data/adversarial/adversarial_00013.eml,eml,13,13,T1 rule,local accept,,,0.000036
 ../data/adversarial/adversarial_00017.txt,txt,2,2,T2 fast,local accept,,,0.000034
 ../data/adversarial/adversarial_00047.txt,txt,2,2,T2 fast,local accept,,,0.000034
 ../data/adversarial/adversarial_00022.txt,txt,7,7,T2 fast,local accept,,,0.000034
-../data/adversarial/adversarial_00036.docx,docx,6,6,T3 strong,local accept,,,0.000056
+../data/adversarial/adversarial_00036.docx,docx,6,6,T3 strong,local accept,,,0.000057
 ../data/adversarial/adversarial_00015.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000039
 ../data/adversarial/adversarial_00046.docx,docx,1,1,T2 fast,local accept,,,0.000048
 ../data/adversarial/adversarial_00027.txt,txt,12,12,T2 fast,local accept,,,0.000034
 ../data/adversarial/adversarial_00016.docx,docx,1,1,T2 fast,local accept,,,0.000059
 ../data/adversarial/adversarial_00056.docx,docx,11,11,T2 fast,local accept,,,0.000047
-../data/adversarial/adversarial_00018.eml,eml,3,3,T4 LLM,"LLM confident, no critical clash",text,3,0.011477
+../data/adversarial/adversarial_00018.eml,eml,3,3,T4 LLM,"LLM confident, no critical clash",text,3,0.011478
 ../data/adversarial/adversarial_00023.eml,eml,8,8,T2 fast,local accept,,,0.000036
 ../data/adversarial/adversarial_00038.eml,eml,8,8,T2 fast,local accept,,,0.000037
 ../data/adversarial/adversarial_00014.jpg,jpg,14,14,T2 fast,local accept,,,0.001021
@@ -27,14 +27,14 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/adversarial/adversarial_00033.eml,eml,3,3,T2 fast,local accept,,,0.000036
 ../data/adversarial/adversarial_00041.docx,docx,11,11,T2 fast,local accept,,,0.000056
 ../data/adversarial/adversarial_00007.txt,txt,7,7,T2 fast,local accept,,,0.000034
-../data/adversarial/adversarial_00057.txt,txt,12,,T5 human,critical class in dispute,text,12,0.012421
+../data/adversarial/adversarial_00057.txt,txt,12,,T5 human,critical class in dispute,text,12,0.012422
 ../data/adversarial/adversarial_00043.eml,eml,13,13,T1 rule,local accept,,,0.000038
 ../data/adversarial/adversarial_00001.docx,docx,1,1,T2 fast,local accept,,,0.000047
-../data/adversarial/adversarial_00003.eml,eml,3,3,T2 fast,local accept,,,0.000035
+../data/adversarial/adversarial_00003.eml,eml,3,3,T2 fast,local accept,,,0.000036
 ../data/adversarial/adversarial_00004.jpg,jpg,4,4,T2 fast,local accept,,,0.001071
 ../data/adversarial/adversarial_00000.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000038
 ../data/adversarial/adversarial_00010.pdf,pdf_digital,10,10,T1 rule,local accept,,,0.000037
-../data/adversarial/adversarial_00042.txt,txt,12,12,T4 LLM,"LLM confident, no critical clash",text,12,0.014291
+../data/adversarial/adversarial_00042.txt,txt,12,12,T4 LLM,"LLM confident, no critical clash",text,12,0.014292
 ../data/adversarial/adversarial_00025.pdf,pdf_digital,10,10,T2 fast,local accept,,,0.000037
 ../data/adversarial/adversarial_00002.txt,txt,2,2,T2 fast,local accept,,,0.000034
 ../data/adversarial/adversarial_00034.jpg,jpg,4,4,T2 fast,local accept,,,0.001108
@@ -44,7 +44,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/adversarial/adversarial_00053.eml,eml,8,8,T2 fast,local accept,,,0.000035
 ../data/adversarial/adversarial_00006.docx,docx,6,6,T2 fast,local accept,,,0.000055
 ../data/adversarial/adversarial_00058.eml,eml,13,13,T1 rule,local accept,,,0.000035
-../data/adversarial/adversarial_00039.jpg,jpg,9,9,T3 strong,local accept,,,0.000771
+../data/adversarial/adversarial_00039.jpg,jpg,9,9,T3 strong,local accept,,,0.000772
 ../data/adversarial/adversarial_00040.pdf,pdf_digital,10,10,T1 rule,local accept,,,0.000037
 ../data/adversarial/adversarial_00030.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000036
 ../data/adversarial/adversarial_00052.txt,txt,7,7,T1 rule,local accept,,,0.000034

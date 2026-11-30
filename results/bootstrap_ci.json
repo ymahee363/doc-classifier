@@ -1,4 +1,48 @@
 {
+ "main_real_llm": {
+  "macro_f1_e2e": {
+   "point": 0.9883,
+   "lo": 0.9835,
+   "hi": 0.9924
+  },
+  "macro_f1_strict": {
+   "point": 0.9808,
+   "lo": 0.9755,
+   "hi": 0.9856
+  },
+  "min_crit_recall_e2e": {
+   "point": 0.9832,
+   "lo": 0.9634,
+   "hi": 0.9946
+  },
+  "min_crit_recall_strict": {
+   "point": 0.9622,
+   "lo": 0.9361,
+   "hi": 0.9825
+  }
+ },
+ "test_hard_real_llm": {
+  "macro_f1_e2e": {
+   "point": 0.9561,
+   "lo": 0.9391,
+   "hi": 0.9681
+  },
+  "macro_f1_strict": {
+   "point": 0.9341,
+   "lo": 0.9138,
+   "hi": 0.9483
+  },
+  "min_crit_recall_e2e": {
+   "point": 0.9268,
+   "lo": 0.8592,
+   "hi": 0.9625
+  },
+  "min_crit_recall_strict": {
+   "point": 0.8659,
+   "lo": 0.7778,
+   "hi": 0.9268
+  }
+ },
  "main_llm090": {
   "macro_f1_e2e": {
    "point": 0.9877,

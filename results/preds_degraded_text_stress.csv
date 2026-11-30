@@ -4,7 +4,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02105.docx,docx,6,6,T2 fast,local accept,,,0.000056
 ../data/test/test_01638.xlsx,xlsx,0,0,T2 fast,local accept,,,0.000041
 ../data/test/test_01834.pdf,pdf_scan,6,6,T2 fast,local accept,,,0.001391
-../data/test/test_01334.pdf,pdf_digital,6,6,T3 strong,local accept,,,0.000038
+../data/test/test_01334.pdf,pdf_digital,6,6,T3 strong,local accept,,,0.000039
 ../data/test/test_01846.docx,docx,1,1,T2 fast,local accept,,,0.000046
 ../data/test/test_dup0072.pdf,pdf_scan,10,10,T1 rule,local accept,,,0.001297
 ../data/test/test_02372.eml,eml,9,9,T2 fast,local accept,,,0.000036
@@ -126,7 +126,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_01520.docx,docx,9,9,T2 fast,local accept,,,0.000058
 ../data/test/test_dup0017.jpg,jpg,2,2,T3 strong,local accept,,,0.000924
 ../data/test/test_01745.eml,eml,0,0,T2 fast,local accept,,,0.000035
-../data/test/test_01713.pdf,pdf_scan,1,,T5 human,critical class in dispute,text,1,0.014313
+../data/test/test_01713.pdf,pdf_scan,1,,T5 human,critical class in dispute,text,1,0.014314
 ../data/test/test_00944.docx,docx,1,1,T2 fast,local accept,,,0.000052
 ../data/test/test_02704.pdf,pdf_scan,4,4,T2 fast,local accept,,,0.001368
 ../data/test/test_00919.pdf,pdf_digital,9,9,T2 fast,local accept,,,0.000038
@@ -151,7 +151,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_03124.pdf,pdf_digital,6,6,T2 fast,local accept,,,0.000038
 ../data/test/test_02076.eml,eml,9,9,T2 fast,local accept,,,0.000036
 ../data/test/test_01340.xlsx,xlsx,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011261
-../data/test/test_02444.pdf,pdf_scan,9,8,T3 strong,local accept,,,0.002464
+../data/test/test_02444.pdf,pdf_scan,9,8,T3 strong,local accept,,,0.002465
 ../data/test/test_01881.pptx,pptx,0,0,T2 fast,local accept,,,0.000044
 ../data/test/test_03012.pdf,pdf_digital,5,5,T2 fast,local accept,,,0.000038
 ../data/test/test_01074.docx,docx,4,4,T2 fast,local accept,,,0.000048
@@ -504,7 +504,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02265.tiff,tiff,7,4,T2 fast,local accept,,,0.001095
 ../data/test/test_03000.png,png,0,0,T2 fast,local accept,,,0.001218
 ../data/test/test_00168.docx,docx,12,12,T3 strong,local accept,,,0.000053
-../data/test/test_01085.tiff,tiff,3,3,T3 strong,local accept,,,0.000574
+../data/test/test_01085.tiff,tiff,3,3,T3 strong,local accept,,,0.000575
 ../data/test/test_01166.tiff,tiff,7,7,T2 fast,local accept,,,0.001349
 ../data/test/test_02390.tiff,tiff,4,4,T2 fast,local accept,,,0.000955
 ../data/test/test_02863.pdf,pdf_scan,2,2,T2 fast,local accept,,,0.001062
@@ -541,7 +541,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02273.png,png,2,2,T2 fast,local accept,,,0.000705
 ../data/test/test_01376.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000037
 ../data/test/test_00620.txt,txt,3,3,T2 fast,local accept,,,0.000033
-../data/test/test_01965.tiff,tiff,8,,T5 human,critical class in dispute,text,4,0.027167
+../data/test/test_01965.tiff,tiff,8,,T5 human,critical class in dispute,text,4,0.027168
 ../data/test/test_00625.pdf,pdf_digital,9,9,T2 fast,local accept,,,0.000038
 ../data/test/test_02995.pdf,pdf_scan,0,0,T2 fast,local accept,,,0.001825
 ../data/test/test_00965.eml,eml,0,0,T2 fast,local accept,,,0.000035
@@ -610,7 +610,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02717.pdf,pdf_digital,13,13,T1 rule,local accept,,,0.000036
 ../data/test/test_00199.eml,eml,5,5,T4 LLM,"LLM confident, no critical clash",text,5,0.010926
 ../data/test/test_03265.jpg,jpg,5,5,T2 fast,local accept,,,0.001037
-../data/test/test_00962.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011675
+../data/test/test_00962.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011676
 ../data/test/test_dup0091.docx,docx,13,13,T4 LLM,"LLM confident, no critical clash",text,13,0.011586
 ../data/test/test_02196.pdf,pdf_scan,3,3,T2 fast,local accept,,,0.001131
 ../data/test/test_03117.pdf,pdf_digital,5,5,T2 fast,local accept,,,0.000038
@@ -663,7 +663,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_01241.docx,docx,13,13,T2 fast,local accept,,,0.000056
 ../data/test/test_02781.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000037
 ../data/test/test_01426.pdf,pdf_digital,6,6,T2 fast,local accept,,,0.000036
-../data/test/test_01289.pdf,pdf_scan,13,13,T4 LLM,"LLM confident, no critical clash",text,13,0.012891
+../data/test/test_01289.pdf,pdf_scan,13,13,T4 LLM,"LLM confident, no critical clash",text,13,0.012892
 ../data/test/test_dup0007.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000037
 ../data/test/test_01042.docx,docx,5,5,T2 fast,local accept,,,0.000057
 ../data/test/test_01286.pdf,pdf_digital,9,9,T2 fast,local accept,,,0.000037
@@ -766,7 +766,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02403.pdf,pdf_digital,5,5,T2 fast,local accept,,,0.000037
 ../data/test/test_01760.png,png,2,2,T2 fast,local accept,,,0.000530
 ../data/test/test_dup0109.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.012139
-../data/test/test_02073.pdf,pdf_scan,3,3,T4 LLM,"LLM confident, no critical clash",text,3,0.010113
+../data/test/test_02073.pdf,pdf_scan,3,3,T4 LLM,"LLM confident, no critical clash",text,3,0.010114
 ../data/test/test_00506.jpg,jpg,2,2,T2 fast,local accept,,,0.000762
 ../data/test/test_01504.rtf,rtf,6,6,T2 fast,local accept,,,0.000034
 ../data/test/test_03308.xlsx,xlsx,0,0,T2 fast,local accept,,,0.000041
@@ -873,7 +873,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_00276.pdf,pdf_scan,7,7,T2 fast,local accept,,,0.001192
 ../data/test/test_01056.jpg,jpg,3,3,T2 fast,local accept,,,0.000750
 ../data/test/test_01565.pdf,pdf_digital,13,13,T2 fast,local accept,,,0.000036
-../data/test/test_00218.png,png,3,3,T4 LLM,"LLM confident, no critical clash",text,3,0.010312
+../data/test/test_00218.png,png,3,3,T4 LLM,"LLM confident, no critical clash",text,3,0.010313
 ../data/test/test_02972.pdf,pdf_scan,10,10,T2 fast,local accept,,,0.001098
 ../data/test/test_03207.xlsx,xlsx,9,9,T2 fast,local accept,,,0.000038
 ../data/test/test_01395.docx,docx,6,6,T2 fast,local accept,,,0.000055
@@ -1080,7 +1080,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_00887.tiff,tiff,8,8,T2 fast,local accept,,,0.001015
 ../data/test/test_02948.pdf,pdf_scan,0,0,T2 fast,local accept,,,0.001579
 ../data/test/test_02006.rtf,rtf,5,5,T2 fast,local accept,,,0.000034
-../data/test/test_00455.pdf,pdf_scan,6,6,T3 strong,local accept,,,0.001336
+../data/test/test_00455.pdf,pdf_scan,6,6,T3 strong,local accept,,,0.001337
 ../data/test/test_00124.jpg,jpg,2,2,T2 fast,local accept,,,0.000606
 ../data/test/test_00982.docx,docx,1,1,T2 fast,local accept,,,0.000057
 ../data/test/test_dup0067.pdf,pdf_digital,5,5,T2 fast,local accept,,,0.000038
@@ -1239,7 +1239,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_00382.jpg,jpg,0,0,T2 fast,local accept,,,0.001805
 ../data/test/test_00479.pdf,pdf_digital,9,9,T2 fast,local accept,,,0.000035
 ../data/test/test_00227.png,png,2,2,T2 fast,local accept,,,0.000630
-../data/test/test_02527.pdf,pdf_digital,6,6,T3 strong,local accept,,,0.000038
+../data/test/test_02527.pdf,pdf_digital,6,6,T3 strong,local accept,,,0.000039
 ../data/test/test_00259.jpg,jpg,10,10,T2 fast,local accept,,,0.000956
 ../data/test/test_02032.pdf,pdf_digital,2,2,T2 fast,local accept,,,0.000038
 ../data/test/test_02264.pdf,pdf_scan,2,2,T2 fast,local accept,,,0.001102
@@ -1307,7 +1307,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_00221.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000037
 ../data/test/test_01206.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000038
 ../data/test/test_01344.docx,docx,8,8,T3 strong,local accept,,,0.000054
-../data/test/test_00657.jpg,jpg,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.012871
+../data/test/test_00657.jpg,jpg,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.012872
 ../data/test/test_02077.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000038
 ../data/test/test_02358.tiff,tiff,7,7,T2 fast,local accept,,,0.000982
 ../data/test/test_01531.docx,docx,6,6,T3 strong,local accept,,,0.000055
@@ -1352,13 +1352,13 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_03178.xlsx,xlsx,0,0,T2 fast,local accept,,,0.000040
 ../data/test/test_01378.pdf,pdf_scan,2,2,T2 fast,local accept,,,0.001058
 ../data/test/test_dup0137.pdf,pdf_scan,3,3,T2 fast,local accept,,,0.000870
-../data/test/test_01593.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011038
+../data/test/test_01593.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011039
 ../data/test/test_01036.pdf,pdf_scan,2,2,T2 fast,local accept,,,0.001048
 ../data/test/test_03112.docx,docx,1,1,T2 fast,local accept,,,0.000052
 ../data/test/test_02996.docx,docx,7,7,T2 fast,local accept,,,0.000047
 ../data/test/test_03268.jpg,jpg,3,3,T2 fast,local accept,,,0.000720
 ../data/test/test_01915.pdf,pdf_digital,9,9,T2 fast,local accept,,,0.000038
-../data/test/test_02833.jpg,jpg,3,3,T3 strong,local accept,,,0.000817
+../data/test/test_02833.jpg,jpg,3,3,T3 strong,local accept,,,0.000818
 ../data/test/test_01181.tiff,tiff,5,5,T4 vision-LLM,vision LLM confident,vision,5,0.022852
 ../data/test/test_00019.jpg,jpg,2,2,T2 fast,local accept,,,0.000651
 ../data/test/test_01673.txt,txt,6,6,T2 fast,local accept,,,0.000033
@@ -1693,7 +1693,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_01433.png,png,2,2,T2 fast,local accept,,,0.000709
 ../data/test/test_02709.tiff,tiff,8,8,T2 fast,local accept,,,0.001043
 ../data/test/test_01132.jpg,jpg,3,3,T4 LLM,"LLM confident, no critical clash",text,3,0.010385
-../data/test/test_03217.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011389
+../data/test/test_03217.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011390
 ../data/test/test_00526.docx,docx,14,14,T1 rule,local accept,,,0.000056
 ../data/test/test_02055.tiff,tiff,7,7,T2 fast,local accept,,,0.000717
 ../data/test/test_02582.pdf,pdf_scan,0,0,T2 fast,local accept,,,0.001620
@@ -1713,7 +1713,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02433.jpg,jpg,3,3,T3 strong,local accept,,,0.000861
 ../data/test/test_02829.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000037
 ../data/test/test_00824.jpg,jpg,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.012346
-../data/test/test_00324.tiff,tiff,7,,T5 human,critical class in dispute,text,1,0.011852
+../data/test/test_00324.tiff,tiff,7,,T5 human,critical class in dispute,text,1,0.011853
 ../data/test/test_03061.tiff,tiff,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.012162
 ../data/test/test_00573.pdf,pdf_digital,13,13,T3 strong,local accept,,,0.000038
 ../data/test/test_02406.png,png,3,2,T2 fast,local accept,,,0.000828
@@ -1894,7 +1894,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_00363.docx,docx,1,1,T2 fast,local accept,,,0.000058
 ../data/test/test_01815.pdf,pdf_scan,2,2,T2 fast,local accept,,,0.000880
 ../data/test/test_02961.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000037
-../data/test/test_02158.pdf,pdf_digital,13,,T5 human,LLM unsure,text,14,0.011434
+../data/test/test_02158.pdf,pdf_digital,13,,T5 human,LLM unsure,text,14,0.011435
 ../data/test/test_01811.png,png,2,2,T2 fast,local accept,,,0.000535
 ../data/test/test_03165.eml,eml,8,8,T2 fast,local accept,,,0.000035
 ../data/test/test_01867.jpg,jpg,3,3,T3 strong,local accept,,,0.000706
@@ -2205,9 +2205,9 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_01153.docx,docx,1,1,T2 fast,local accept,,,0.000054
 ../data/test/test_02316.pdf,pdf_digital,9,9,T2 fast,local accept,,,0.000038
 ../data/test/test_03357.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000039
-../data/test/test_01414.pdf,pdf_digital,13,13,T4 LLM,"LLM confident, no critical clash",text,13,0.010752
+../data/test/test_01414.pdf,pdf_digital,13,13,T4 LLM,"LLM confident, no critical clash",text,13,0.010753
 ../data/test/test_02338.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011675
-../data/test/test_02655.jpg,jpg,5,5,T2 fast,local accept,,,0.001117
+../data/test/test_02655.jpg,jpg,5,5,T2 fast,local accept,,,0.001118
 ../data/test/test_02037.tiff,tiff,12,12,T2 fast,local accept,,,0.001188
 ../data/test/test_01651.eml,eml,9,9,T2 fast,local accept,,,0.000036
 ../data/test/test_02422.pdf,pdf_scan,12,12,T4 LLM,"LLM confident, no critical clash",text,12,0.011802
@@ -2306,7 +2306,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02858.png,png,2,2,T2 fast,local accept,,,0.000720
 ../data/test/test_01688.pdf,pdf_digital,5,5,T2 fast,local accept,,,0.000038
 ../data/test/test_01357.png,png,3,3,T2 fast,local accept,,,0.000707
-../data/test/test_01977.pdf,pdf_scan,4,8,T4 LLM,"LLM confident, no critical clash",text,8,0.019837
+../data/test/test_01977.pdf,pdf_scan,4,8,T4 LLM,"LLM confident, no critical clash",text,8,0.019838
 ../data/test/test_02767.pdf,pdf_scan,1,1,T2 fast,local accept,,,0.001362
 ../data/test/test_00606.docx,docx,9,9,T2 fast,local accept,,,0.000056
 ../data/test/test_00841.jpg,jpg,4,,T5 human,critical class in dispute,text,4,0.028827
@@ -2353,7 +2353,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_01381.eml,eml,0,0,T2 fast,local accept,,,0.000035
 ../data/test/test_01221.xlsx,xlsx,14,14,T2 fast,local accept,,,0.000041
 ../data/test/test_03143.pptx,pptx,4,4,T2 fast,local accept,,,0.000043
-../data/test/test_01540.jpg,jpg,3,3,T3 strong,local accept,,,0.000578
+../data/test/test_01540.jpg,jpg,3,3,T3 strong,local accept,,,0.000579
 ../data/test/test_01189.pdf,pdf_digital,9,9,T2 fast,local accept,,,0.000036
 ../data/test/test_00623.pdf,pdf_scan,4,4,T2 fast,local accept,,,0.000944
 ../data/test/test_00846.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000039
@@ -2435,7 +2435,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_00973.jpg,jpg,3,3,T2 fast,local accept,,,0.000718
 ../data/test/test_00237.txt,txt,5,5,T3 strong,local accept,,,0.000034
 ../data/test/test_01124.pdf,pdf_digital,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.011390
-../data/test/test_02551.pdf,pdf_digital,5,5,T3 strong,local accept,,,0.000038
+../data/test/test_02551.pdf,pdf_digital,5,5,T3 strong,local accept,,,0.000039
 ../data/test/test_02160.jpg,jpg,2,2,T2 fast,local accept,,,0.000640
 ../data/test/test_01576.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000038
 ../data/test/test_02889.pdf,pdf_digital,5,5,T0 dedup,duplicate,,,0.000000
@@ -2478,7 +2478,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_00070.png,png,3,3,T2 fast,local accept,,,0.000679
 ../data/test/test_03309.pdf,pdf_digital,13,13,T3 strong,local accept,,,0.000037
 ../data/test/test_00255.pdf,pdf_scan,4,4,T2 fast,local accept,,,0.001274
-../data/test/test_00734.tiff,tiff,8,8,T3 strong,local accept,,,0.001066
+../data/test/test_00734.tiff,tiff,8,8,T3 strong,local accept,,,0.001067
 ../data/test/test_00636.tiff,tiff,7,7,T2 fast,local accept,,,0.001059
 ../data/test/test_01243.eml,eml,0,0,T2 fast,local accept,,,0.000036
 ../data/test/test_02802.jpg,jpg,3,3,T2 fast,local accept,,,0.000642
@@ -2568,7 +2568,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_00798.eml,eml,9,9,T2 fast,local accept,,,0.000036
 ../data/test/test_01587.tiff,tiff,7,7,T2 fast,local accept,,,0.001042
 ../data/test/test_02395.xlsx,xlsx,0,0,T2 fast,local accept,,,0.000041
-../data/test/test_01620.tiff,tiff,8,,T5 human,critical class in dispute,text,8,0.027351
+../data/test/test_01620.tiff,tiff,8,,T5 human,critical class in dispute,text,8,0.027352
 ../data/test/test_02701.tiff,tiff,7,7,T2 fast,local accept,,,0.001118
 ../data/test/test_00098.jpg,jpg,8,8,T4 vision-LLM,vision LLM confident,vision,8,0.022207
 ../data/test/test_02751.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000038
@@ -2609,7 +2609,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_01985.xlsx,xlsx,14,14,T1 rule,local accept,,,0.000039
 ../data/test/test_02779.pdf,pdf_digital,0,0,T2 fast,local accept,,,0.000036
 ../data/test/test_02311.png,png,3,3,T2 fast,local accept,,,0.000729
-../data/test/test_01769.pdf,pdf_digital,5,5,T3 strong,local accept,,,0.000036
+../data/test/test_01769.pdf,pdf_digital,5,5,T3 strong,local accept,,,0.000037
 ../data/test/test_dup0074.pdf,pdf_scan,0,0,T0 dedup,duplicate,,,0.000000
 ../data/test/test_02226.pdf,pdf_scan,13,13,T2 fast,local accept,,,0.001544
 ../data/test/test_03394.jpg,jpg,2,2,T2 fast,local accept,,,0.000644
@@ -2674,7 +2674,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02593.eml,eml,0,0,T2 fast,local accept,,,0.000036
 ../data/test/test_00778.jpg,jpg,2,2,T2 fast,local accept,,,0.000642
 ../data/test/test_02423.eml,eml,9,9,T2 fast,local accept,,,0.000036
-../data/test/test_02313.pdf,pdf_digital,5,5,T3 strong,local accept,,,0.000037
+../data/test/test_02313.pdf,pdf_digital,5,5,T3 strong,local accept,,,0.000038
 ../data/test/test_02497.pdf,pdf_digital,6,6,T2 fast,local accept,,,0.000038
 ../data/test/test_01112.xlsx,xlsx,13,13,T0 dedup,duplicate,,,0.000000
 ../data/test/test_01125.jpg,jpg,11,11,T2 fast,local accept,,,0.001056
@@ -2778,7 +2778,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_01820.pdf,pdf_digital,5,5,T2 fast,local accept,,,0.000036
 ../data/test/test_02613.pdf,pdf_digital,6,6,T2 fast,local accept,,,0.000038
 ../data/test/test_00408.pdf,pdf_digital,6,6,T2 fast,local accept,,,0.000038
-../data/test/test_02326.pdf,pdf_digital,13,13,T4 LLM,"LLM confident, no critical clash",text,13,0.011081
+../data/test/test_02326.pdf,pdf_digital,13,13,T4 LLM,"LLM confident, no critical clash",text,13,0.011082
 ../data/test/test_02132.jpg,jpg,4,4,T2 fast,local accept,,,0.000989
 ../data/test/test_01702.pdf,pdf_digital,6,6,T1 rule,local accept,,,0.000038
 ../data/test/test_dup0136.eml,eml,5,5,T0 dedup,duplicate,,,0.000000
@@ -2922,7 +2922,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_01479.tiff,tiff,4,4,T2 fast,local accept,,,0.000809
 ../data/test/test_03331.docx,docx,1,1,T2 fast,local accept,,,0.000047
 ../data/test/test_02795.xlsx,xlsx,14,14,T4 LLM,"LLM confident, no critical clash",text,14,0.012009
-../data/test/test_02334.pdf,pdf_digital,13,,T5 human,LLM unsure,text,13,0.011236
+../data/test/test_02334.pdf,pdf_digital,13,,T5 human,LLM unsure,text,13,0.011237
 ../data/test/test_03041.tiff,tiff,7,7,T2 fast,local accept,,,0.001125
 ../data/test/test_00393.tiff,tiff,8,8,T2 fast,local accept,,,0.001262
 ../data/test/test_00072.png,png,13,13,T1 rule,local accept,,,0.001139
@@ -3397,7 +3397,7 @@ path,fmt,label,pred,tier,reason,llm_mode,llm_pred,cost_rs
 ../data/test/test_02472.tiff,tiff,0,0,T2 fast,local accept,,,0.001459
 ../data/test/test_01976.pdf,pdf_scan,8,8,T2 fast,local accept,,,0.001204
 ../data/test/test_01590.jpg,jpg,10,2,T2 fast,local accept,,,0.000911
-../data/test/test_02813.pdf,pdf_scan,3,3,T3 strong,local accept,,,0.000946
+../data/test/test_02813.pdf,pdf_scan,3,3,T3 strong,local accept,,,0.000947
 ../data/test/test_00805.png,png,7,7,T2 fast,local accept,,,0.001096
 ../data/test/test_02268.jpg,jpg,2,2,T2 fast,local accept,,,0.000657
 ../data/test/test_02576.pdf,pdf_digital,5,5,T2 fast,local accept,,,0.000038

@@ -48,7 +48,7 @@ if la:
         o.append(f"* {k}: {v['acc']:.3f} on n={v['n']} (95% CI {v['ci95'][0]:.2f}–{v['ci95'][1]:.2f})" + ("" if real else " — simulated"))
 o.append("\n**Why documents went to human review**\n")
 for k, v in H["reasons"].items():
-    if k not in ("local accept", "duplicate", "LLM confident, no critical clash", "vision LLM confident"):
+    if k not in ("local accept", "duplicate", "LLM confident, no critical clash", "vision LLM confident", "garbled OCR; vision LLM confident"):
         o.append(f"* {k}: {v}")
 o.append("\n**Per-class F1 (end-to-end)**\n")
 o.append("| Class | F1 | Critical recall e2e / strict |")
