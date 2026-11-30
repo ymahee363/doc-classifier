@@ -36,7 +36,7 @@ code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:7.7pt}
 <div class="sub">Each document stops at the cheapest stage that can be trusted; a budget controller with a hard stop paces spend. All ₹ figures use only the assignment's rates (CPU ₹32/h per 8 vCPU, T4 ₹80/h, A100 ₹320/h, LLM ₹22 / ₹88 per M input / output tokens, S3 ₹0.033 per 1k reads). Measured on 3,600 unseen-layout test documents with a <b>real LLM</b> (Gemini 3.5 Flash-Lite; only its token counts are used, never its price).</div>
 
 <div class="kpis">
- <div class="kpi"><div class="v">₹56.6k all-in plan</div><div class="l">for 5M docs, under a hard cap of ₹90k (₹1L minus a ₹10k reserve). Measured running cost: ₹9.3k. The cap holds unless 48% of docs need the text LLM (measured: 0.7%).</div></div>
+ <div class="kpi"><div class="v">₹56.7k all-in plan</div><div class="l">for 5M docs, under a hard cap of ₹90k (₹1L minus a ₹10k reserve). Measured running cost: ₹9.3k. The cap holds unless 48% of docs need the text LLM (measured: 0.7%).</div></div>
  <div class="kpi"><div class="v">0.998</div><div class="l">macro-F1, 15 classes (95% CI 0.997–1.000), also 0.998 if every doc sent to review counts as wrong. Harder split: 0.970. Bar 0.85.</div></div>
  <div class="kpi"><div class="v">0.991</div><div class="l">recall of the weakest critical class even counting review docs as missed (Identity; CI 0.981–0.998). Harder split: 0.952. Bar 0.90.</div></div>
  <div class="kpi"><div class="v">0.03% to review</div><div class="l">≈1.4k of 5M docs (≈8 reviewer-hours), each with a reason code; 0.8% on the harder split. Capacity planned for 3%.</div></div>
@@ -101,8 +101,8 @@ code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:7.7pt}
 <table>
 <tr><th>Line item</th><th>Basis (assignment rates only)</th><th class="n">₹</th></tr>
 <tr><td>S3 reads</td><td>5.0M GETs × ₹0.033/1k</td><td class="n">165</td></tr>
-<tr><td>Text extraction</td><td>2.51M docs × 0.25 vCPU-s (36× measured) at ₹32/h per 8 vCPU</td><td class="n">697</td></tr>
-<tr><td>OCR</td><td>2.49M scans × 1.25 pages × 2.0 vCPU-s × 1.6 for Hindi+English packs (3.2× measured)</td><td class="n">11,067</td></tr>
+<tr><td>Text extraction</td><td>2.50M digital docs × 0.25 vCPU-s (36× measured) at ₹32/h per 8 vCPU</td><td class="n">694</td></tr>
+<tr><td>OCR</td><td>2.50M scans × 1.25 pages × 2.0 vCPU-s × 1.6 for Hindi+English = 4.0 vCPU-s per scan (4× measured)</td><td class="n">11,111</td></tr>
 <tr><td>Email attachments</td><td>half of 250k emails carry a document to extract or OCR</td><td class="n">312</td></tr>
 <tr><td>Local models</td><td>T3 as a layout model on a T4 (₹80/h) at 150 docs/s, half the docs; T2 on CPU</td><td class="n">371</td></tr>
 <tr><td>LLM, text</td><td>20% of docs (30× measured) × (1,000 in × ₹22/M + 15 out × ₹88/M) = ₹0.0233</td><td class="n">23,320</td></tr>
@@ -111,13 +111,13 @@ code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:7.7pt}
 <tr><td>LLM retries</td><td>2% of all LLM tokens re-sent after errors</td><td class="n">774</td></tr>
 <tr><td>Training</td><td>3 T4-hours + 5 CPU-box-hours, plus 10 in-run retrains (0.5 h T4 + 0.5 h CPU each)</td><td class="n">960</td></tr>
 <tr><td>Orchestrator</td><td>1 CPU box (queue, controller, retries) for 48 h × ₹32</td><td class="n">1,536</td></tr>
-<tr><td>Overhead</td><td>+15% on all CPU and GPU time (idle, boot, failed batches)</td><td class="n">2,014</td></tr>
-<tr class="tot"><td colspan="2">All-in planned total (measured running cost: ₹9,279)</td><td class="n">56,636</td></tr>
+<tr><td>Overhead</td><td>+15% on processing CPU and GPU time (idle, boot, failed batches)</td><td class="n">2,025</td></tr>
+<tr class="tot"><td colspan="2">All-in planned total (measured running cost: ₹9,279)</td><td class="n">56,688</td></tr>
 <tr class="sub"><td colspan="2">Hard cap enforced by the controller (₹1L − 10% reserve)</td><td class="n">90,000</td></tr>
-<tr class="sub"><td colspan="2">Headroom under the cap</td><td class="n">33,364</td></tr>
+<tr class="sub"><td colspan="2">Headroom under the cap</td><td class="n">33,312</td></tr>
 </table>
 </div><div>
-<p><b>Break-even.</b> All lines except LLM text cost ₹32.8k, leaving ₹57.2k of the ₹90k cap: 2.4M text calls, i.e. <b>48% of all docs</b> could go to the text LLM before the cap binds (measured: 0.7% text, 3.6% vision). If no external API is allowed, a self-hosted open model on an A100 (₹320/h) costs ≈₹3.6k per 1M calls at 25 calls/s.</p>
+<p><b>Break-even.</b> All lines except LLM text cost ₹32.9k, leaving ₹57.1k of the ₹90k cap: 2.4M text calls, i.e. <b>48% of all docs</b> could go to the text LLM before the cap binds (measured: 0.7% text, 3.6% vision). If no external API is allowed, a self-hosted open model on an A100 (₹320/h) costs ≈₹3.6k per 1M calls at 25 calls/s.</p>
 <p><b>Controller.</b> Docs run in random order. Every 10k docs it forecasts final spend = spent + Σ<sub>format</sub> remaining objects (free manifest) × measured ₹/doc + remaining × recent LLM ₹/doc. Over ₹90k → lower P one step (fewer LLM calls); under 80% of it → raise P, up to the ceiling. <b>Hard stop:</b> if money to read and extract the rest is at risk, LLM calls switch off and those docs go to review, so spend cannot pass ₹90k.</p>
 <p><b>Tested, not just argued:</b> 160 runs (20 random orders × 4 mid-run shocks: OCR ×4 with all scans late, LLM price ×3, LLM accuracy 0.90→0.70, all three) at a tight budget of 1.25× the measured unavoidable cost: <span class="ok">0 over budget</span>. <span class="warn">Honest limit:</span> with the ceiling at the floor the hard stop does the work, and it covers cost surprises smaller than the reserve.</p>
 <p><b>Worst case: spend still ≤ ₹90k.</b> Unavoidable cost if everything goes wrong (60% scans, OCR 5× slower + Hindi pack, no duplicates, T3 on all docs, 4-day orchestrator, 3× training, 30% overhead): <b>₹54.1k</b>. The LLM is the only optional line: if every doc wanted it, it would cost ₹1.17L (text) to ₹1.66L (vision), so the hard stop rations it to the ₹35.9k left (≈1.1M docs) and the rest go to review. The ₹10k reserve covers a late surprise that beats the forecast; random order surfaces cost surprises in the first 10k docs. <b>Timing:</b> 20 CPU boxes + LLM at 50 req/s, under a day.</p>
@@ -143,7 +143,7 @@ code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:7.7pt}
 
 <h2>6. Limits, and how production closes them</h2>
 <ul>
-<li><b>Synthetic documents are cleaner than a real archive.</b> The harder split (paraphrase, stapled pages, heavier blur) still clears both bars even counting review as missed (0.970 F1, 0.952 recall), and the plan assumes 30× the measured text-LLM rate, 2.2× the vision rate and 3.2× the OCR time. <b>Go/no-go gate:</b> fit thresholds on the 20k pilot, then reviewers audit 3,000 stratified auto-labels (±1.5% at 95%); every class must clear the bars. A real-document check harness (<code>realset/</code>, Wilson intervals) is ready for public specimens.</li>
+<li><b>Synthetic documents are cleaner than a real archive.</b> The harder split (paraphrase, stapled pages, heavier blur) still clears both bars even counting review as missed (0.970 F1, 0.952 recall), and the plan assumes 30× the measured text-LLM rate, 2.2× the vision rate and 4× the OCR time. <b>Go/no-go gate:</b> fit thresholds on the 20k pilot, then reviewers audit 3,000 stratified auto-labels (±1.5% at 95%); every class must clear the bars. A real-document check harness (<code>realset/</code>, Wilson intervals) is ready for public specimens.</li>
 <li><b>Drift:</b> a 1% LLM audit watches agreement; a class that drops 3 points gets P raised one level (the controller sees cost, not accuracy).</li>
 <li><b>PII and prompt injection:</b> only a 2,400-char snippet or a 768-px page image leaves the VPC, to an India-hosted, zero-retention endpoint (DPDP/RBI). Replies must be a class id in JSON; steering text and critical disputes go to review.</li>
 <li><b>Human review is labour outside the ₹1L</b> (the brief gives no rate for it): ≈1.4k docs (0.03%), ≈8 reviewer-hours at 20 s each; capacity is planned for 3% (833 h) in case real documents are harder.</li>

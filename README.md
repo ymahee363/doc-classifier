@@ -4,7 +4,7 @@
 
 This is the working prototype behind that doc. It builds a representative sample of the bucket as real files (11 formats, real OCR), runs the full cascade on it, and reports the accuracy it achieves and the cost per document it incurs, then checks both against the brief's bars.
 
-**Headline (real LLM: Gemini 3.5 Flash-Lite, 3,600 unseen-layout test documents):** macro-F1 0.998, weakest critical-class recall 0.991 (strict, review counted as missed), 0.03% to human review, ₹0.00186/doc = **₹9,279 for 5M**. Harder split: F1 0.970, critical recall 0.952. All-in production plan with conservative assumptions: **₹56,636**, under a hard cap of ₹90,000 (₹1L minus a 10% reserve); worst-case unavoidable cost ₹54.1k, with the LLM rationed by the hard stop so spend cannot pass ₹90k. All six pass/fail bars pass. All ₹ figures use only the assignment's rates; from the LLM provider only token counts are used.
+**Headline (real LLM: Gemini 3.5 Flash-Lite, 3,600 unseen-layout test documents):** macro-F1 0.998, weakest critical-class recall 0.991 (strict, review counted as missed), 0.03% to human review, ₹0.00186/doc = **₹9,279 for 5M**. Harder split: F1 0.970, critical recall 0.952. All-in production plan with conservative assumptions: **₹56,688**, under a hard cap of ₹90,000 (₹1L minus a 10% reserve); worst-case unavoidable cost ₹54.1k, with the LLM rationed by the hard stop so spend cannot pass ₹90k. All six pass/fail bars pass. All ₹ figures use only the assignment's rates; from the LLM provider only token counts are used.
 
 **Every number is generated, none is typed by hand:** see `results/tables.md` (scenarios, cost bridge, controller sweep), `results/errors.md` (confusion matrices and annotated failures) and the output of `src/verify.py`.
 

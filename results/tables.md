@@ -104,14 +104,14 @@ The plan deliberately assumes worse than measured, because a real archive is mes
 | Line | Measured, Rs for 5M | Planned, Rs | Planned / measured | Planning basis |
 |---|---|---|---|---|
 | s3_read | 158 | 165 | 1.0x | 5.0M GETs x Rs0.033/1k |
-| extract_native | 18 | 697 | 38.0x | 0.25 vCPU-s per digital doc (about 36x the 0.007 s measured) |
-| extract_ocr | 2,679 | 11,067 | 4.1x | 1.25 pages x 2.0 vCPU-s x 1.6 for the Hindi+English packs per scan (3.2x the 1.0 s measured) |
+| extract_native | 18 | 694 | 37.8x | 2.50M digital docs x 0.25 vCPU-s (about 36x the 0.007 s measured) |
+| extract_ocr | 2,679 | 11,111 | 4.1x | 2.50M scans x 1.25 pages x 2.0 vCPU-s x 1.6 Hindi+English = 4.0 vCPU-s per scan (4x the 1.0 s measured) |
 | local_models | 0 | 371 | 745.9x | T3 as a layout model on a T4 (Rs80/h) at 150 docs/s for half the docs; T2 on CPU |
 | llm_text | 374 | 23,320 | 62.4x | 20% of docs (30x the prototype rate) x 1,000 in + 15 out tokens |
 | llm_vision | 6,049 | 13,297 | 2.2x | 8% of docs (2.2x the prototype) x (1,443 in + 17 out tokens, counted by Gemini) = Rs0.0332 |
-| **Per-document lines** | **9,279** | **48,917** | **5.3x** | |
-| other lines (not exercised by the prototype) | training measured Rs 0.03 | 7,719 | | training + 10 in-run retrains 960, orchestrator 1,536, pilot 935, drift audit 1,166, LLM retries 774, email attachments 312, page rendering 22, +15% overhead 2,014 |
-| **All-in plan vs hard cap Rs 90,000 (Rs 1L minus 10% reserve)** | | **56,636** | | headroom Rs 33,364; human review has no rate in the brief: about 8 h measured, 833 h at 3% capacity |
+| **Per-document lines** | **9,279** | **48,958** | **5.3x** | |
+| other lines (not exercised by the prototype) | training measured Rs 0.03 | 7,730 | | training + 10 in-run retrains 960, orchestrator 1,536, pilot + drift audit 2,101, LLM retries 774, email attachments 312, page rendering 22, +15% overhead on processing CPU/GPU 2,025 |
+| **All-in plan vs hard cap Rs 90,000 (Rs 1L minus 10% reserve)** | | **56,688** | | headroom Rs 33,312; human review has no rate in the brief: about 8 h measured, 833 h at 3% capacity |
 
 Measured LLM cost was metered from API usage on 100% of calls.
 
@@ -121,16 +121,16 @@ The brief gives one fixed rate per resource, not a range, so all three columns u
 
 | Resource | Brief's rate | Measured, Rs for 5M | Planned, Rs | Worst case, Rs |
 |---|---|---|---|---|
-| S3 read requests | Rs0.033 / 1,000 | 158 | 165 | 165 |
-| CPU (8 vCPU, 32 GB): extraction, OCR, T2, orchestrator | Rs32 / hour | 2,698 | 13,982 | 39,152 |
+| S3 read requests | Rs0.033 / 1,000 | 158 | 166 | 166 |
+| CPU (8 vCPU, 32 GB): extraction, OCR, T2, orchestrator | Rs32 / hour | 2,698 | 14,024 | 39,152 |
 | GPU T4: T3 layout model, training | Rs80 / hour | 0 | 1,010 | 3,031 |
 | GPU A100 (not used; self-hosted LLM fallback) | Rs320 / hour | 0 | 0 | 0 |
-| Overhead on CPU + GPU time | same rates | 0 | 2,019 | 11,733 |
+| Overhead on CPU + GPU time | same rates | 0 | 2,025 | 11,733 |
 | LLM input tokens | Rs22 / 1M | (in+out) 6,422 | 37,412 | 34,052 |
 | LLM output tokens | Rs88 / 1M | incl. above | 2,051 | 1,867 |
-| **Total** | | **9,279** | **56,639** | **90,000** |
+| **Total** | | **9,279** | **56,688** | **90,000** |
 
-Worst case: unavoidable spend Rs 54,081; the LLM is capped at the remaining Rs 35,919 and the rest of the docs go to review, so the total cannot exceed Rs 90,000. The 10% reserve (Rs 10,000) covers a surprise that beats the forecast; the absolute ceiling is the brief's Rs 1,00,000.
+Worst case: unavoidable spend Rs 54,082; the LLM is capped at the remaining Rs 35,918 and the rest of the docs go to review, so the total cannot exceed Rs 90,000. The 10% reserve (Rs 10,000) covers a surprise that beats the forecast; the absolute ceiling is the brief's Rs 1,00,000.
 
 ## Controller sweep: 20 random orders x 4 mid-run shocks, tight budget
 

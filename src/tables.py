@@ -81,8 +81,8 @@ if sweep:
 # ---------------------------------------------------------------- cost bridge
 PLAN = {  # approach doc section 3: line -> (Rs for 5M, planning basis)
     "s3_read": (165, "5.0M GETs x Rs0.033/1k"),
-    "extract_native": (697, "0.25 vCPU-s per digital doc (about 36x the 0.007 s measured)"),
-    "extract_ocr": (11067, "1.25 pages x 2.0 vCPU-s x 1.6 for the Hindi+English packs per scan (3.2x the 1.0 s measured)"),
+    "extract_native": (694, "2.50M digital docs x 0.25 vCPU-s (about 36x the 0.007 s measured)"),
+    "extract_ocr": (11111, "2.50M scans x 1.25 pages x 2.0 vCPU-s x 1.6 Hindi+English = 4.0 vCPU-s per scan (4x the 1.0 s measured)"),
     "local_models": (371, "T3 as a layout model on a T4 (Rs80/h) at 150 docs/s for half the docs; T2 on CPU"),
     "llm_text": (23320, "20% of docs (30x the prototype rate) x 1,000 in + 15 out tokens"),
     "llm_vision": (13297, "8% of docs (2.2x the prototype) x (1,443 in + 17 out tokens, counted by Gemini) = Rs0.0332"),
@@ -96,8 +96,8 @@ for k, (pv, basis) in PLAN.items():
     mv = H["cost_parts_5M"].get(k, 0.0); tm += mv; tp += pv
     o.append(f"| {k} | {mv:,.0f} | {pv:,} | {(pv / mv if mv else float('inf')):.1f}x | {basis} |")
 o.append(f"| **Per-document lines** | **{tm:,.0f}** | **{tp:,}** | **{tp / tm:.1f}x** | |")
-o.append(f"| other lines (not exercised by the prototype) | training measured Rs {R['meta']['train_cost_rs']:,.2f} | 7,719 | | training + 10 in-run retrains 960, orchestrator 1,536, pilot 935, drift audit 1,166, LLM retries 774, email attachments 312, page rendering 22, +15% overhead 2,014 |")
-o.append("| **All-in plan vs hard cap Rs 90,000 (Rs 1L minus 10% reserve)** | | **56,636** | | headroom Rs 33,364; human review has no rate in the brief: about 8 h measured, 833 h at 3% capacity |")
+o.append(f"| other lines (not exercised by the prototype) | training measured Rs {R['meta']['train_cost_rs']:,.2f} | 7,730 | | training + 10 in-run retrains 960, orchestrator 1,536, pilot + drift audit 2,101, LLM retries 774, email attachments 312, page rendering 22, +15% overhead on processing CPU/GPU 2,025 |")
+o.append("| **All-in plan vs hard cap Rs 90,000 (Rs 1L minus 10% reserve)** | | **56,688** | | headroom Rs 33,312; human review has no rate in the brief: about 8 h measured, 833 h at 3% capacity |")
 o.append(f"\nMeasured LLM cost was {'metered from API usage on ' + format(H['llm_cost_metered_share'], '.0%') + ' of calls' if H.get('llm_cost_metered_share') else 'estimated from prompt length (simulated LLM)'}.")
 
 # ---------------------------------------------------------------- per resource: measured / planned / worst case
@@ -107,7 +107,7 @@ T4H, BOXH, IN_T, OUT_T = 80, 32, 22 / 1e6, 88 / 1e6
 def llm_rs(calls, tin, tout):
     return calls * tin * IN_T, calls * tout * OUT_T
 def plan(worst):
-    scans, digital = (3.0e6, 2.0e6) if worst else (2.49e6, 2.51e6)
+    scans, digital = (3.0e6, 2.0e6) if worst else (2.5e6, 2.5e6)   # brief shares: 50.0% scans
     ocr_s = 5 * 1.25 * 1.6 if worst else 2.0 * 1.25 * 1.6
     cpu = (scans * ocr_s + digital * (0.5 if worst else 0.25)) * CPU_S
     cpu += (2 if worst else 1) * 312 + 0.08 * 5e6 * 0.05 * CPU_S + 10000 * 2.5 * CPU_S   # email attachments, page render, pilot re-extract
@@ -117,7 +117,7 @@ def plan(worst):
     cpu += k * (5 + 10 * 0.5) * BOXH; gpu += k * (3 + 10 * 0.5) * T4H                   # training + 10 in-run retrains
     orch = (96 if worst else 48) * BOXH
     over = (0.30 if worst else 0.15) * (cpu + gpu)
-    s3 = 5e6 * 0.033 / 1000
+    s3 = (5e6 + 2e4) * 0.033 / 1000   # every object + pilot re-reads
     parts = [llm_rs(1e6, 1000, 15), llm_rs(4e5, 1443, 17), llm_rs(2e4, 2000, 15), llm_rs(5e4, 1000, 15)]
     lin, lout = sum(p[0] for p in parts) * 1.02, sum(p[1] for p in parts) * 1.02       # +2% retries
     if worst:   # hard stop: LLM gets only what is left under the Rs90k cap
