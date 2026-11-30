@@ -1,36 +1,40 @@
 
 === 3/7 train, stream, scenarios ===
-main_llm090                        F1e2e=0.988 F1strict=0.981 critRec(e2e/strict)=0.983/0.962 human=1.0% Rs/doc=0.00096 5M=Rs4,810 lvl=0.95 ceil=0.95 under=True
-llm_acc_0.80                       F1e2e=0.987 F1strict=0.981 critRec(e2e/strict)=0.983/0.962 human=0.9% Rs/doc=0.00096 5M=Rs4,810 lvl=0.95 ceil=0.95 under=True
-llm_acc_0.85                       F1e2e=0.988 F1strict=0.982 critRec(e2e/strict)=0.987/0.966 human=0.9% Rs/doc=0.00096 5M=Rs4,810 lvl=0.95 ceil=0.95 under=True
-llm_acc_0.95                       F1e2e=0.989 F1strict=0.984 critRec(e2e/strict)=0.987/0.962 human=0.8% Rs/doc=0.00096 5M=Rs4,810 lvl=0.95 ceil=0.95 under=True
+main_real_llm                      F1e2e=0.988 F1strict=0.983 critRec(e2e/strict)=0.983/0.966 human=0.8% Rs/doc=0.00114 5M=Rs5,715 lvl=0.93 ceil=0.93 under=True
+test_hard_real_llm                 F1e2e=0.953 F1strict=0.939 critRec(e2e/strict)=0.927/0.878 human=1.6% Rs/doc=0.00201 5M=Rs10,064 lvl=0.93 ceil=0.93 under=True
+adversarial_real_llm               F1e2e=1.000 F1strict=0.990 critRec(e2e/strict)=1.000/1.000 human=1.7% Rs/doc=0.00086 5M=Rs4,286 lvl=0.93 ceil=0.93 under=True
+adversarial_real_llm_no_regex_guard F1e2e=1.000 F1strict=0.990 critRec(e2e/strict)=1.000/1.000 human=1.7% Rs/doc=0.00086 5M=Rs4,286 lvl=0.93 ceil=0.93 under=True
+main_llm090                        F1e2e=0.987 F1strict=0.983 critRec(e2e/strict)=0.987/0.966 human=0.6% Rs/doc=0.00102 5M=Rs5,076 lvl=0.95 ceil=0.95 under=True
+llm_acc_0.80                       F1e2e=0.988 F1strict=0.983 critRec(e2e/strict)=0.987/0.962 human=0.8% Rs/doc=0.00102 5M=Rs5,076 lvl=0.95 ceil=0.95 under=True
+llm_acc_0.85                       F1e2e=0.987 F1strict=0.982 critRec(e2e/strict)=0.983/0.962 human=0.7% Rs/doc=0.00102 5M=Rs5,076 lvl=0.95 ceil=0.95 under=True
+llm_acc_0.95                       F1e2e=0.988 F1strict=0.983 critRec(e2e/strict)=0.983/0.962 human=0.7% Rs/doc=0.00102 5M=Rs5,076 lvl=0.95 ceil=0.95 under=True
 local_only_no_llm                  F1e2e=0.989 F1strict=0.974 critRec(e2e/strict)=0.987/0.945 human=2.5% Rs/doc=0.00057 5M=Rs2,857 lvl=0.95 ceil=0.95 under=True
-no_controller_fixed_0.97           F1e2e=0.988 F1strict=0.981 critRec(e2e/strict)=0.983/0.962 human=1.0% Rs/doc=0.00096 5M=Rs4,810 lvl=0.95 ceil=0.95 under=True
-stress_budget                      F1e2e=0.989 F1strict=0.976 critRec(e2e/strict)=0.983/0.954 human=2.1% Rs/doc=0.00064 5M=Rs3,221 lvl=0.93 ceil=0.95 under=True
-stress_budget_no_controller        F1e2e=0.989 F1strict=0.976 critRec(e2e/strict)=0.987/0.954 human=2.2% Rs/doc=0.00064 5M=Rs3,221 lvl=0.95 ceil=0.95 under=True
-ablation_no_critical_guard         F1e2e=0.983 F1strict=0.973 critRec(e2e/strict)=0.987/0.962 human=1.1% Rs/doc=0.00104 5M=Rs5,191 lvl=0.98 ceil=0.98 under=True
-ablation_no_rules                  F1e2e=0.991 F1strict=0.984 critRec(e2e/strict)=0.983/0.962 human=1.0% Rs/doc=0.00096 5M=Rs4,810 lvl=0.95 ceil=0.95 under=True
-test_hard_llm090                   F1e2e=0.959 F1strict=0.943 critRec(e2e/strict)=0.951/0.878 human=1.8% Rs/doc=0.00159 5M=Rs7,953 lvl=0.95 ceil=0.95 under=True
+no_controller_fixed_0.97           F1e2e=0.987 F1strict=0.983 critRec(e2e/strict)=0.987/0.966 human=0.6% Rs/doc=0.00102 5M=Rs5,076 lvl=0.95 ceil=0.95 under=True
+stress_budget                      F1e2e=0.989 F1strict=0.976 critRec(e2e/strict)=0.983/0.950 human=2.1% Rs/doc=0.00065 5M=Rs3,231 lvl=0.93 ceil=0.95 under=True
+stress_budget_no_controller        F1e2e=0.989 F1strict=0.976 critRec(e2e/strict)=0.987/0.950 human=2.2% Rs/doc=0.00065 5M=Rs3,231 lvl=0.95 ceil=0.95 under=True
+ablation_no_critical_guard         F1e2e=0.985 F1strict=0.977 critRec(e2e/strict)=0.992/0.971 human=0.8% Rs/doc=0.00112 5M=Rs5,590 lvl=0.98 ceil=0.98 under=True
+ablation_no_rules                  F1e2e=0.990 F1strict=0.986 critRec(e2e/strict)=0.987/0.966 human=0.6% Rs/doc=0.00102 5M=Rs5,076 lvl=0.95 ceil=0.95 under=True
+test_hard_llm090                   F1e2e=0.957 F1strict=0.943 critRec(e2e/strict)=0.927/0.890 human=1.8% Rs/doc=0.00175 5M=Rs8,761 lvl=0.95 ceil=0.95 under=True
 test_hard_local_only               F1e2e=0.963 F1strict=0.914 critRec(e2e/strict)=0.951/0.817 human=6.9% Rs/doc=0.00061 5M=Rs3,033 lvl=0.95 ceil=0.95 under=True
-adversarial_llm090                 F1e2e=1.000 F1strict=0.990 critRec(e2e/strict)=1.000/1.000 human=1.7% Rs/doc=0.00087 5M=Rs4,347 lvl=0.95 ceil=0.95 under=True
-shock_ocr4x_stress                 F1e2e=0.988 critRec=0.979/0.962 human=1.4% Rs/doc=0.00245 budget/doc=0.00272 under=True
-shock_ocr4x_stress_no_controller   F1e2e=0.989 critRec=0.983/0.962 human=1.5% Rs/doc=0.00245 budget/doc=0.00272 under=True
-degraded_text_stress               F1e2e=0.981 F1strict=0.968 critRec(e2e/strict)=0.979/0.955 human=1.6% Rs/doc=0.00133 5M=Rs6,649 lvl=0.95 ceil=0.95 under=True
+adversarial_llm090                 F1e2e=1.000 F1strict=0.978 critRec(e2e/strict)=1.000/1.000 human=3.3% Rs/doc=0.00087 5M=Rs4,347 lvl=0.95 ceil=0.95 under=True
+shock_ocr4x_stress                 F1e2e=0.988 critRec=0.983/0.962 human=1.2% Rs/doc=0.00245 budget/doc=0.00272 under=True
+shock_ocr4x_stress_no_controller   F1e2e=0.989 critRec=0.987/0.962 human=1.3% Rs/doc=0.00245 budget/doc=0.00272 under=True
+degraded_text_stress               F1e2e=0.979 F1strict=0.970 critRec(e2e/strict)=0.979/0.960 human=1.0% Rs/doc=0.00143 5M=Rs7,171 lvl=0.95 ceil=0.95 under=True
 controller sweep: 160 runs, over budget: 0  -> PASS
 {
- "run_date": "2026-11-29 00:11",
+ "run_date": "2026-11-30 09:50",
  "platform": "Windows-11-10.0.26300-SP0",
  "python": "3.13.7",
  "cpu_count": 8,
- "llm_mode": "simulated only",
+ "llm_mode": "api + simulated sweeps",
  "n_train": 3000,
  "n_test": 3600,
  "n_test_hard": 1200,
  "n_adversarial": 60,
- "train_secs": 24.706353400018997,
- "train_cost_rs": 0.027451503777798886,
- "infer_secs_fast": 8.620858334729241e-05,
- "infer_secs_strong": 0.0009240106944344007,
+ "train_secs": 28.03311499999836,
+ "train_cost_rs": 0.031147905555553735,
+ "infer_secs_fast": 9.033877777660059e-05,
+ "infer_secs_strong": 0.0010026825277923814,
  "budget_per_doc": 0.02,
  "rules_enabled": [
   "Proof of Identity",
@@ -58,56 +62,112 @@ controller sweep: 160 runs, over budget: 0  -> PASS
  "native_secs_mean": 0.006916946901167317,
  "ocr_share": 0.49833333333333335,
  "low_text_share": 0.006666666666666667,
- "mandatory_floor_per_doc": 0.0005713585262862036,
- "stress_budget_per_doc": 0.0007141981578577545,
- "shock_budget_per_doc": 0.0027237835795031933
+ "llm_api": {
+  "model": "gemini-3.5-flash-lite",
+  "vision_model": "gemini-3.5-flash-lite",
+  "prompt_version": "v2",
+  "new_calls": 30,
+  "cache_hits": 159,
+  "errors": 0,
+  "error_kinds": {},
+  "new_spend_rs_at_brief_rates": 0.9752,
+  "cap_rs": 500.0,
+  "date": "2026-11-30"
+ },
+ "mandatory_floor_per_doc": 0.0005713649714670522,
+ "stress_budget_per_doc": 0.0007142062143338153,
+ "shock_budget_per_doc": 0.0027237916359792546
 }
---- 3/7 train, stream, scenarios: 97s, exit 0
+--- 3/7 train, stream, scenarios: 210s, exit 0
 
 === 4/7 bootstrap CIs ===
 {
- "main_llm090": {
+ "main_real_llm": {
   "macro_f1_e2e": {
-   "point": 0.9877,
-   "lo": 0.9829,
-   "hi": 0.9919
+   "point": 0.9883,
+   "lo": 0.9835,
+   "hi": 0.9924
   },
   "macro_f1_strict": {
-   "point": 0.981,
-   "lo": 0.9757,
-   "hi": 0.9862
+   "point": 0.9831,
+   "lo": 0.9777,
+   "hi": 0.9877
   },
   "min_crit_recall_e2e": {
    "point": 0.9832,
-   "lo": 0.9657,
-   "hi": 0.9951
+   "lo": 0.9634,
+   "hi": 0.9946
   },
   "min_crit_recall_strict": {
-   "point": 0.9622,
+   "point": 0.9664,
+   "lo": 0.9417,
+   "hi": 0.9841
+  }
+ },
+ "test_hard_real_llm": {
+  "macro_f1_e2e": {
+   "point": 0.9532,
    "lo": 0.9366,
-   "hi": 0.9828
+   "hi": 0.9655
+  },
+  "macro_f1_strict": {
+   "point": 0.9391,
+   "lo": 0.9192,
+   "hi": 0.9535
+  },
+  "min_crit_recall_e2e": {
+   "point": 0.9268,
+   "lo": 0.8592,
+   "hi": 0.961
+  },
+  "min_crit_recall_strict": {
+   "point": 0.878,
+   "lo": 0.7971,
+   "hi": 0.9365
+  }
+ },
+ "main_llm090": {
+  "macro_f1_e2e": {
+   "point": 0.9875,
+   "lo": 0.9821,
+   "hi": 0.992
+  },
+  "macro_f1_strict": {
+   "point": 0.9834,
+   "lo": 0.9775,
+   "hi": 0.9886
+  },
+  "min_crit_recall_e2e": {
+   "point": 0.9874,
+   "lo": 0.9708,
+   "hi": 0.9957
+  },
+  "min_crit_recall_strict": {
+   "point": 0.9664,
+   "lo": 0.9412,
+   "hi": 0.9839
   }
  },
  "test_hard_llm090": {
   "macro_f1_e2e": {
-   "point": 0.9586,
-   "lo": 0.9411,
-   "hi": 0.9709
+   "point": 0.9566,
+   "lo": 0.9402,
+   "hi": 0.9689
   },
   "macro_f1_strict": {
-   "point": 0.9435,
-   "lo": 0.9234,
-   "hi": 0.9582
+   "point": 0.9426,
+   "lo": 0.9231,
+   "hi": 0.9565
   },
   "min_crit_recall_e2e": {
-   "point": 0.9512,
-   "lo": 0.8875,
-   "hi": 0.9706
+   "point": 0.9268,
+   "lo": 0.85,
+   "hi": 0.9592
   },
   "min_crit_recall_strict": {
-   "point": 0.878,
-   "lo": 0.7999,
-   "hi": 0.9367
+   "point": 0.8902,
+   "lo": 0.8158,
+   "hi": 0.9405
   }
  },
  "local_only_no_llm": {
@@ -134,54 +194,54 @@ controller sweep: 160 runs, over budget: 0  -> PASS
  },
  "degraded_text_stress": {
   "macro_f1_e2e": {
-   "point": 0.9807,
-   "lo": 0.9749,
-   "hi": 0.986
+   "point": 0.979,
+   "lo": 0.9723,
+   "hi": 0.9846
   },
   "macro_f1_strict": {
-   "point": 0.9675,
-   "lo": 0.9595,
-   "hi": 0.9746
+   "point": 0.9698,
+   "lo": 0.9622,
+   "hi": 0.9768
   },
   "min_crit_recall_e2e": {
    "point": 0.979,
-   "lo": 0.9549,
-   "hi": 0.9887
+   "lo": 0.9558,
+   "hi": 0.9891
   },
   "min_crit_recall_strict": {
-   "point": 0.955,
-   "lo": 0.92,
-   "hi": 0.9695
+   "point": 0.96,
+   "lo": 0.9286,
+   "hi": 0.9714
   }
  }
 }
---- 4/7 bootstrap CIs: 13s, exit 0
+--- 4/7 bootstrap CIs: 18s, exit 0
 
 === 5/7 tables ===
 wrote ../results\tables.md
 --- 5/7 tables: 0s, exit 0
 
 === 6/7 error analysis ===
-wrote ../results\errors.md (main_llm090, test_hard_llm090)
+wrote ../results\errors.md (main_real_llm, test_hard_real_llm, main_llm090, test_hard_llm090)
 --- 6/7 error analysis: 2s, exit 0
 
 === chart ===
 --- chart: 0s, exit 0
 
 === 7/7 verify against the brief's bars ===
-Headline scenario: main_llm090 (SIMULATED LLM at 0.90 - set LLM_API_URL to measure the real one)
-Run: 2026-11-29 00:11  Windows-11-10.0.26300-SP0
+Headline scenario: main_real_llm (REAL LLM: api:gemini-3.5-flash-lite)
+Run: 2026-11-30 09:50  Windows-11-10.0.26300-SP0
 
 R1  PASS  macro-F1 end-to-end >= 0.85                                     0.988
 R2  PASS  critical recall end-to-end >= 0.9 (worst class)                 0.983 (Property & Collateral, n=238)
-R3  PASS  projected cost for 5M <= Rs 1,00,000                            Rs 4,810  (Rs 0.00096/doc)
-R4  PASS  human review share <= 3% planned capacity                       0.97% = 48,611 of 5M docs
-R5  PASS  adversarial docs auto-labelled as injected class == 0           0 of 60  (simulated LLM cannot be injected: this only tests the regex + local tiers)
+R3  PASS  projected cost for 5M <= Rs 1,00,000                            Rs 5,715  (Rs 0.00114/doc)
+R4  PASS  human review share <= 3% planned capacity                       0.81% = 40,278 of 5M docs
+R5  PASS  adversarial docs auto-labelled as injected class == 0           0 of 60
 R6  PASS  controller sweep: over-budget runs == 0                         0 of 160 runs
-I1  info  strict macro-F1 / strict worst critical recall (lower bounds)   0.981 / 0.962
-I2  info  harder split: macro-F1 e2e / worst critical recall e2e / human  0.959 / 0.951 / 1.8%  [meets bars]
-I3  info  LLM raw accuracy on escalated docs                              text: 0.742 (n=66, 95% CI 0.63-0.83)  vision: 0.833 (n=24, 95% CI 0.64-0.93)  [simulated]
-I4  info  LLM cost metered from API usage                                 0% of calls
+I1  info  strict macro-F1 / strict worst critical recall (lower bounds)   0.983 / 0.966
+I2  info  harder split: macro-F1 e2e / worst critical recall e2e / human  0.953 / 0.927 / 1.6%  [meets bars]
+I3  info  LLM raw accuracy on escalated docs                              text: 0.435 (n=46, 95% CI 0.30-0.58)  vision: 1.000 (n=39, 95% CI 0.91-1.00)
+I4  info  LLM cost metered from API usage                                 100% of calls
 
 ALL REQUIRED BARS PASS
 --- 7/7 verify against the brief's bars: 0s, exit 0

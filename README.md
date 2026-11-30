@@ -1,6 +1,10 @@
-# docclass: a cost-aware cascade for classifying 5M S3 documents under ₹1,00,000
+# doc-classifier: a cost-aware cascade for classifying 5M S3 documents under ₹1,00,000
 
-This is the prototype behind `doc/approach.pdf`. It builds a representative sample of the bucket as real files (11 formats, real OCR), runs the full cascade on it, and reports the accuracy it achieves and the cost per document it incurs, then checks both against the brief's bars.
+**IDFY Assignment - Mahendra Yadav.** Submission doc: [`IDFY_Assignment_Mahendra_Yadav.pdf`](IDFY_Assignment_Mahendra_Yadav.pdf) (two pages; source `doc/approach.html`).
+
+This is the working prototype behind that doc. It builds a representative sample of the bucket as real files (11 formats, real OCR), runs the full cascade on it, and reports the accuracy it achieves and the cost per document it incurs, then checks both against the brief's bars.
+
+**Headline (real LLM: Gemini 3.5 Flash-Lite, 3,600 unseen-layout test documents):** macro-F1 0.988, weakest critical-class recall 0.983, 0.8% to human review, ₹0.00114/doc = **₹5,715 for 5M** against the ₹1,00,000 budget. All six pass/fail bars pass. All ₹ figures use only the assignment's rates; from the LLM provider only token counts are used.
 
 **Every number is generated, none is typed by hand:** see `results/tables.md` (scenarios, cost bridge, controller sweep), `results/errors.md` (confusion matrices and annotated failures) and the output of `src/verify.py`.
 
@@ -32,7 +36,11 @@ cd .. && python run_all.py --skip-data  # headline scenarios now use the real LL
 
 (PowerShell: `$env:LLM_API_URL = "..."` and so on.)
 
-When an endpoint is set, the main, harder and adversarial scenarios run on the real LLM. The escalation ceiling is refitted with it, and token cost is metered from the API's reported usage. The simulator is still used for the "what if the LLM were worse" sweep and the stress tests. Every answer is cached in `cache/llm_cache.jsonl`, keyed by model, prompt version and content (never the document text itself), so re-runs are free. With `LLM_API_URL=replay`, anyone can reproduce the recorded run from that cache without a key.
+When an endpoint is set, the main, harder and adversarial scenarios run on the real LLM. The escalation ceiling is refitted with it, and token cost is metered from the API's reported usage. The simulator is still used for the "what if the LLM were worse" sweep and the stress tests. Every answer is cached in `cache/llm_cache.jsonl`, keyed by model, prompt version and content (never the document text itself), so re-runs are free. With `LLM_API_URL=replay` and `LLM_MODEL=gemini-3.5-flash-lite`, anyone can reproduce the recorded run exactly from that cache, without a key or any cost:
+
+```bash
+LLM_API_URL=replay LLM_MODEL=gemini-3.5-flash-lite python run_all.py --skip-data
+```
 
 ## What `verify.py` checks
 
