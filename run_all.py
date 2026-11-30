@@ -46,6 +46,7 @@ def main():
     step("6/7 error analysis", ["errors.py", "--data", data, "--results", results])
     if not a.quick:
         step("chart", ["chart.py", results])
+    step("format check: MSG, CSV, ZIP", ["format_check.py"])
     rc = step("7/7 verify against the brief's bars", ["verify.py", results])
     if a.quick:
         print("\nQuick mode trains on 500 documents (vs 3,000), so it checks that everything RUNS; "

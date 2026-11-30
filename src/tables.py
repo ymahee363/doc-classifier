@@ -82,10 +82,10 @@ if sweep:
 PLAN = {  # approach doc section 3: line -> (Rs for 5M, planning basis)
     "s3_read": (165, "5.0M GETs x Rs0.033/1k"),
     "extract_native": (697, "0.25 vCPU-s per digital doc (about 36x the 0.007 s measured)"),
-    "extract_ocr": (6917, "1.25 pages x 2.0 vCPU-s per scan (2x the 1.0 s measured)"),
+    "extract_ocr": (11067, "1.25 pages x 2.0 vCPU-s x 1.6 for the Hindi+English packs per scan (3.2x the 1.0 s measured)"),
     "local_models": (371, "T3 as a layout model on a T4 (Rs80/h) at 150 docs/s for half the docs; T2 on CPU"),
-    "llm_text": (23320, "20% of docs (16x the prototype rate) x 1,000 in + 15 out tokens"),
-    "llm_vision": (8310, "5% of docs x (1,443 in + 17 out tokens, counts metered on Gemini) = Rs0.0332"),
+    "llm_text": (23320, "20% of docs (30x the prototype rate) x 1,000 in + 15 out tokens"),
+    "llm_vision": (13297, "8% of docs (2.2x the prototype) x (1,443 in + 17 out tokens, counted by Gemini) = Rs0.0332"),
 }
 o.append("\n## Cost bridge: measured (scaled to 5M) vs the doc's plan\n")
 o.append("The plan deliberately assumes worse than measured, because a real archive is messier than synthetic files.\n")
@@ -95,10 +95,57 @@ tm = tp = 0
 for k, (pv, basis) in PLAN.items():
     mv = H["cost_parts_5M"].get(k, 0.0); tm += mv; tp += pv
     o.append(f"| {k} | {mv:,.0f} | {pv:,} | {(pv / mv if mv else float('inf')):.1f}x | {basis} |")
-o.append(f"| one-off: training | {R['meta']['train_cost_rs']:,.2f} (measured, this machine) | 400 | | 3 T4-hours + 5 CPU-hours |")
-o.append(f"| one-off: pilot labels, drift audit, overhead | not exercised | 3,270 | | 20k pilot LLM calls, 1% audit, +15% on compute |")
 o.append(f"| **Per-document lines** | **{tm:,.0f}** | **{tp:,}** | **{tp / tm:.1f}x** | |")
+o.append(f"| other lines (not exercised by the prototype) | training measured Rs {R['meta']['train_cost_rs']:,.2f} | 7,719 | | training + 10 in-run retrains 960, orchestrator 1,536, pilot 935, drift audit 1,166, LLM retries 774, email attachments 312, page rendering 22, +15% overhead 2,014 |")
+o.append("| **All-in plan vs hard cap Rs 90,000 (Rs 1L minus 10% reserve)** | | **56,636** | | headroom Rs 33,364; human review has no rate in the brief: about 8 h measured, 833 h at 3% capacity |")
 o.append(f"\nMeasured LLM cost was {'metered from API usage on ' + format(H['llm_cost_metered_share'], '.0%') + ' of calls' if H.get('llm_cost_metered_share') else 'estimated from prompt length (simulated LLM)'}.")
+
+# ---------------------------------------------------------------- per resource: measured / planned / worst case
+# The brief fixes every rate (no price ranges), so "worst case" means worst-case *usage* at those rates.
+CPU_S = 32 / 8 / 3600            # Rs per vCPU-second (Rs32/h per 8-vCPU box)
+T4H, BOXH, IN_T, OUT_T = 80, 32, 22 / 1e6, 88 / 1e6
+def llm_rs(calls, tin, tout):
+    return calls * tin * IN_T, calls * tout * OUT_T
+def plan(worst):
+    scans, digital = (3.0e6, 2.0e6) if worst else (2.49e6, 2.51e6)
+    ocr_s = 5 * 1.25 * 1.6 if worst else 2.0 * 1.25 * 1.6
+    cpu = (scans * ocr_s + digital * (0.5 if worst else 0.25)) * CPU_S
+    cpu += (2 if worst else 1) * 312 + 0.08 * 5e6 * 0.05 * CPU_S + 10000 * 2.5 * CPU_S   # email attachments, page render, pilot re-extract
+    cpu += 5e6 * (0.0002 if worst else 0.0001) * CPU_S                                 # T2 on CPU
+    gpu = (5e6 if worst else 2.5e6) / (100 if worst else 150) / 3600 * T4H
+    k = 3 if worst else 1
+    cpu += k * (5 + 10 * 0.5) * BOXH; gpu += k * (3 + 10 * 0.5) * T4H                   # training + 10 in-run retrains
+    orch = (96 if worst else 48) * BOXH
+    over = (0.30 if worst else 0.15) * (cpu + gpu)
+    s3 = 5e6 * 0.033 / 1000
+    parts = [llm_rs(1e6, 1000, 15), llm_rs(4e5, 1443, 17), llm_rs(2e4, 2000, 15), llm_rs(5e4, 1000, 15)]
+    lin, lout = sum(p[0] for p in parts) * 1.02, sum(p[1] for p in parts) * 1.02       # +2% retries
+    if worst:   # hard stop: LLM gets only what is left under the Rs90k cap
+        room = 90000 - (s3 + cpu + gpu + orch + over)
+        f = room / (lin + lout); lin, lout = lin * f, lout * f
+    return dict(s3=s3, cpu=cpu + orch, gpu=gpu, a100=0.0, over=over, lin=lin, lout=lout)
+P_, W_ = plan(False), plan(True)
+cp = H["cost_parts_5M"]
+M_ = dict(s3=cp.get("s3_read", 0), cpu=cp.get("extract_native", 0) + cp.get("extract_ocr", 0) + cp.get("local_models", 0),
+          gpu=0.0, a100=0.0, over=0.0, lin=None, lout=None)
+llm_meas = cp.get("llm_text", 0) + cp.get("llm_vision", 0)
+o.append("\n## Spend by resource: measured, planned, worst case (brief's fixed rates)\n")
+o.append("The brief gives one fixed rate per resource, not a range, so all three columns use the same rates; they differ only in usage. "
+         "Worst case: 60% scans, OCR 5x slower than planned plus the Hindi pack, no duplicates, T3 on a GPU for every doc, 3x training, "
+         "a 4-day orchestrator, 30% overhead; the hard stop then rations the LLM to whatever is left under Rs 90,000.\n")
+o.append("| Resource | Brief's rate | Measured, Rs for 5M | Planned, Rs | Worst case, Rs |")
+o.append("|---|---|---|---|---|")
+names = [("s3", "S3 read requests", "Rs0.033 / 1,000"), ("cpu", "CPU (8 vCPU, 32 GB): extraction, OCR, T2, orchestrator", "Rs32 / hour"),
+         ("gpu", "GPU T4: T3 layout model, training", "Rs80 / hour"), ("a100", "GPU A100 (not used; self-hosted LLM fallback)", "Rs320 / hour"),
+         ("over", "Overhead on CPU + GPU time", "same rates"), ("lin", "LLM input tokens", "Rs22 / 1M"), ("lout", "LLM output tokens", "Rs88 / 1M")]
+for key, nm, rate in names:
+    mv = M_[key]
+    ms = f"{mv:,.0f}" if mv is not None else ("(in+out) " + f"{llm_meas:,.0f}" if key == "lin" else "incl. above")
+    o.append(f"| {nm} | {rate} | {ms} | {P_[key]:,.0f} | {W_[key]:,.0f} |")
+o.append(f"| **Total** | | **{sum(v for v in M_.values() if v) + llm_meas:,.0f}** | **{sum(P_.values()):,.0f}** | **{sum(W_.values()):,.0f}** |")
+o.append(f"\nWorst case: unavoidable spend Rs {sum(W_.values()) - W_['lin'] - W_['lout']:,.0f}; the LLM is capped at the remaining "
+         f"Rs {W_['lin'] + W_['lout']:,.0f} and the rest of the docs go to review, so the total cannot exceed Rs 90,000. "
+         "The 10% reserve (Rs 10,000) covers a surprise that beats the forecast; the absolute ceiling is the brief's Rs 1,00,000.")
 
 # ---------------------------------------------------------------- controller sweep
 sw = R.get("controller_sweep")

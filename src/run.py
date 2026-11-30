@@ -236,6 +236,14 @@ def main():
     cas.g2 = {k: 1.01 for k in g2b}; cas.g3 = {k: 1.01 for k in g3b}
     go("ablation_no_critical_guard"); cas.g2, cas.g3 = g2b, g3b
     cas.use_rules = False; go("ablation_no_rules"); cas.use_rules = True
+    cas.use_evidence_guard = False; go("ablation_no_evidence_guard")
+    if hard:
+        go("test_hard_no_evidence_guard", split=hard, scores=hard_scores)
+    cas.use_evidence_guard = True
+    cas.use_ocr_gate = False; go("ablation_no_ocr_gate")
+    if hard:
+        go("test_hard_no_ocr_gate", split=hard, scores=hard_scores)
+    cas.use_ocr_gate = True
     if hard:
         go("test_hard_llm090", split=hard, scores=hard_scores)
         go("test_hard_local_only", split=hard, scores=hard_scores, use_llm=False, adapt=False)

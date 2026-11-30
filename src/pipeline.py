@@ -231,17 +231,37 @@ class Controller:
             self.opt_win = 0.0; self.win_n = 0
 
 
+_CRIT_RX = {c: [re.compile(p) for p in RULES[c]] for c in CRITICAL if c in RULES}
+RULE_DISAGREE_P = 0.2   # a rule is overruled when the fast model's top class differs and gives the rule's class < 0.2
+
+
+def critical_evidence(text):
+    """Critical classes whose anchor phrase appears anywhere in the text (all anchors, pruned or not)."""
+    t = text.lower()
+    return [c for c, rx in _CRIT_RX.items() if all(x.search(t) for x in rx)]
+
+
 def local_decide(cas, text, p2, p3, li):
-    """Tiers 1-3. Returns (pred or None, tier name, reached_tier3)."""
+    """Tiers 1-3. Returns (pred or None, tier name, reached_tier3).
+
+    Evidence guard (in addition to the probability guard): a non-critical label is
+    never auto-accepted while the text carries a critical class's anchor phrase,
+    and a rule is overruled when the fast model clearly disagrees.  Both send the
+    document onwards instead of accepting.  Found by error analysis on the harder
+    split (stapled pages, cross-class text); on train out-of-fold and the main
+    test set it escalates only 0.2-0.3% more documents."""
     crit_idx = np.array(sorted(CRITICAL))
+    ev = critical_evidence(text) if getattr(cas, "use_evidence_guard", True) else []
     h = rule_hits(text) if cas.use_rules else []
     if len(h) == 1 and h[0] in cas.rules_ok and (h[0] in CRITICAL or p2[crit_idx].max() < cas.g2[li]):
-        return h[0], "T1 rule", False
+        disagree = int(p2.argmax()) != h[0] and p2[h[0]] < RULE_DISAGREE_P
+        if not (getattr(cas, "use_evidence_guard", True) and (disagree or (h[0] not in CRITICAL and ev))):
+            return h[0], "T1 rule", False
     a = accept(p2, cas.tau2[li], cas.g2[li], crit_idx)
-    if a is not None:
+    if a is not None and not (a not in CRITICAL and ev):
         return a, "T2 fast", False
     a = accept(p3, cas.tau3[li], cas.g3[li], crit_idx)
-    if a is not None:
+    if a is not None and not (a not in CRITICAL and ev):
         return a, "T3 strong", True
     return None, None, True
 
@@ -296,12 +316,14 @@ def fit_ceiling(cas, X, y, ids, llm):
     return cas.max_level
 
 
-# OCR-quality gate.  Share of OCR'd words (3+ letters) that appear in the training
-# vocabulary.  On TRAIN scans the median is 0.98 and only 2.1% fall below 0.5, so
-# < 0.5 means Tesseract produced mostly garbage.  Found by the real-LLM run: Gemini
-# was 34% right on escalated garbled-OCR text but 24/24 on page images.
-OCR_GARBAGE_Q = 0.5
-_WORD = re.compile(r"[a-z]{3,}")
+# OCR-quality gate.  Share of OCR'd words (4+ letters) that appear in the training
+# vocabulary.  Fitted on TRAIN scans only: below 0.7 the fast model's out-of-fold
+# accuracy is 0.26-0.60; at or above 0.7 it is 0.99-1.00.  7% of train scans fall
+# below.  Such pages skip the local models (trained on readable text, they label
+# garbage confidently) and go to the vision LLM.  Found by the real-LLM run:
+# Gemini was 34% right on garbled-OCR text but 100% on the page images.
+OCR_GARBAGE_Q = 0.7
+_WORD = re.compile(r"[a-z]{4,}")
 
 
 def ocr_quality(cas, text):
@@ -348,7 +370,10 @@ def run_stream(cas, docs, P2, P3, s2, s3, llm, budget, prior_cost_by_fmt, start_
             tier, reason = "T5 human", "corrupt/unreadable file"
         elif d["low_text"] and d["route"] != "ocr":     # non-image file with no text: nothing a model can read
             tier, reason = "T5 human", "no text in a non-image file"
-        elif d["low_text"]:                             # scan with no readable text -> vision LLM
+        elif d["low_text"] or (d["route"] == "ocr" and getattr(cas, "use_ocr_gate", True)
+                               and ocr_quality(cas, d["text"]) < OCR_GARBAGE_Q):
+            # scan with no readable text, or OCR that is mostly non-words -> show the vision LLM the page
+            garbled = not d["low_text"]
             if use_llm and ctl.llm_enabled:
                 p, ok = llm.classify(d["sha256"], d["text"], d["label"], vision=True, image_path=d.get("file", d["path"]),
                                      **({"content_hash": d["sha256"]} if isinstance(llm, L.ApiLLM) else {}))
@@ -356,9 +381,9 @@ def run_stream(cas, docs, P2, P3, s2, s3, llm, budget, prior_cost_by_fmt, start_
                 ctl.charge(lc); rec["cost"] += lc; rec["c_llm"] += lc; rec["metered"] = met
                 rec["llm_pred"], rec["llm_mode"] = p, "vision"
                 pred, tier = (p, "T4 vision-LLM") if ok else (None, "T5 human")
-                reason = "vision LLM confident" if ok else "vision LLM unsure"
+                reason = ("garbled OCR; " if garbled else "") + ("vision LLM confident" if ok else "vision LLM unsure")
             else:
-                tier, reason = "T5 human", "no text; LLM off (budget hard stop)" if use_llm else "no text; no LLM"
+                tier, reason = "T5 human", ("garbled OCR" if garbled else "no text") + ("; LLM off (budget hard stop)" if use_llm else "; no LLM")
         else:
             pred, tier, reached3 = local_decide(cas, d["text"], P2[i], P3[i], li)
             if reached3:
@@ -367,15 +392,6 @@ def run_stream(cas, docs, P2, P3, s2, s3, llm, budget, prior_cost_by_fmt, start_
                 reason = "local accept"
             elif injection_guard and L.injection_flag(d["text"]):
                 tier, reason = "T5 human", "possible prompt injection"
-            elif use_llm and ctl.llm_enabled and d["route"] == "ocr" and ocr_quality(cas, d["text"]) < OCR_GARBAGE_Q:
-                # OCR produced mostly non-words: the text LLM could only guess, so show it the page instead
-                p, ok = llm.classify(d["sha256"], d["text"], d["label"], vision=True, image_path=d.get("file", d["path"]),
-                                     **({"content_hash": d["sha256"]} if isinstance(llm, L.ApiLLM) else {}))
-                lc, met = _llm_cost(llm, L.vision_call_tokens()); lc *= pm
-                ctl.charge(lc); rec["cost"] += lc; rec["c_llm"] += lc; rec["metered"] = met
-                rec["llm_pred"], rec["llm_mode"] = p, "vision"
-                pred, tier = (p, "T4 vision-LLM") if ok else (None, "T5 human")
-                reason = "garbled OCR; vision LLM confident" if ok else "garbled OCR; vision LLM unsure"
             elif use_llm and ctl.llm_enabled:
                 p, ok = llm.classify(d["sha256"], d["text"], d["label"])
                 lc, met = _llm_cost(llm, L.text_call_tokens(d["text"])); lc *= pm

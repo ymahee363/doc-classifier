@@ -2,280 +2,260 @@
 
 Graders should trust a system that shows where it fails. Each table below is regenerated on every run.
 
-## `main_real_llm`: 37 wrong of 3571 automatic labels (1.04%); 29 sent to human review
+## `main_real_llm`: 5 wrong of 3599 automatic labels (0.14%); 1 sent to human review
 
 Confusion matrix of automatic labels (rows = true, columns = predicted, * = critical; off-diagonal cells are errors):
 
 | true \ pred | BankSt | Legal* | POI* | POA | LoanApp | Salary | ITR* | Property* | CCApp | CCStmt | X | XII | CompBR | GST* | AuditFS |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BankSt | 485 | · | · | · | **2** | · | · | · | **1** | · | · | · | · | · | · |
-| Legal* | · | 195 | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| POI* | · | · | 437 | · | **1** | · | · | · | · | · | · | · | · | · | · |
-| POA | · | · | **8** | 344 | **1** | · | · | **1** | · | · | **1** | · | · | · | · |
-| LoanApp | · | · | · | · | 275 | · | · | **2** | · | · | · | · | · | · | · |
+| BankSt | 488 | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| Legal* | · | 197 | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| POI* | · | · | 435 | **3** | · | · | · | · | · | · | · | · | · | · | · |
+| POA | · | · | · | 361 | · | · | · | · | · | · | · | · | · | · | · |
+| LoanApp | · | · | · | · | 284 | · | · | · | · | · | · | · | · | · | · |
 | Salary | · | · | · | · | · | 364 | · | · | · | · | · | · | · | · | · |
-| ITR* | · | · | · | · | **2** | · | 264 | · | · | · | · | · | · | · | · |
-| Property* | · | · | · | · | **3** | · | · | 230 | **1** | · | · | · | · | · | · |
-| CCApp | · | · | · | · | **3** | · | · | **1** | 172 | · | · | · | · | · | · |
-| CCStmt | · | · | · | · | **1** | · | · | · | **1** | 215 | · | · | · | · | · |
-| X | · | · | · | · | · | · | · | · | **1** | · | 103 | · | · | · | · |
-| XII | · | · | **1** | · | · | · | · | **1** | · | · | **2** | 80 | · | · | · |
-| CompBR | · | · | · | · | · | · | · | · | · | · | · | · | 34 | · | **1** |
-| GST* | · | · | · | · | **1** | · | · | · | · | · | · | · | · | 199 | · |
-| AuditFS | · | · | · | · | · | · | **1** | · | · | · | · | · | · | · | 137 |
+| ITR* | · | · | · | · | · | · | 267 | · | · | · | · | · | · | · | · |
+| Property* | · | · | · | · | · | · | · | 238 | · | · | · | · | · | · | · |
+| CCApp | · | · | · | · | **1** | · | · | · | 180 | · | · | · | · | · | · |
+| CCStmt | · | · | · | · | · | · | · | · | · | 217 | · | · | · | · | · |
+| X | · | · | · | · | · | · | · | · | · | · | 105 | · | · | · | · |
+| XII | · | · | · | · | · | · | · | · | · | · | **1** | 84 | · | · | · |
+| CompBR | · | · | · | · | · | · | · | · | · | · | · | · | 36 | · | · |
+| GST* | · | · | · | · | · | · | · | · | · | · | · | · | · | 200 | · |
+| AuditFS | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 138 |
+
+Most common confusions:
+
+* Proof of Identity → Proof of Address: 3
+* Credit Card Application → Loan Application Form: 1
+* Class 12 Marksheet → Class 10 Marksheet: 1
+
+Critical documents auto-labelled as something else: **3**
+
+What the wrong documents have in common (one document can have several flags):
+
+* OCR text: 5 of 5
+* contains text from Proof of Address: 3 of 5
+* severely degraded scan: 3 of 5
+* short text (<300 chars): 3 of 5
+* identity/address policy boundary: 3 of 5
+* title missing: 2 of 5
+* contains text from Loan Application Form: 1 of 5
+* contains text from Class 10 Marksheet: 1 of 5
+
+Annotated failures (up to 12, critical classes first):
+
+| File | True | Predicted | Stage | Why it is hard | Text (first 140 chars) |
+|---|---|---|---|---|---|
+| test_02352.png | Proof of Identity | Proof of Address | T4 vision-LLM | contains text from Proof of Address; severely degraded scan; OCR text; only 223 chars of text; identity/address policy boundary | `Gunqpest * Rape 0 Geuntey Gods GD Gute of Yesme shsanvenpe Gasaguet Gp Gaugntentt teen Seihaes (eek fees @ubGens Gueteh Gane item ean Bente ` |
+| test_01149.jpg | Proof of Identity | Proof of Address | T4 vision-LLM | contains text from Proof of Address; severely degraded scan; OCR text; only 257 chars of text; identity/address policy boundary | `Pemepot - Type P Country Coke IND Pree of Barth tawwdet Pema Thee cael pred od ebro ont ctetteenstty, Pemegoet Ne ENT seg? Ahtreee Peer bart` |
+| test_01806.jpg | Proof of Identity | Proof of Address | T4 vision-LLM | title missing; contains text from Proof of Address; severely degraded scan; OCR text; only 169 chars of text; identity/address policy boundary | `ante eg mg cn Pesager te Aeros Nee nent et prams Oupermene eur Breet, = Serere Aye Be ' 417s Pw conte Reratertas Address 44) WA) Moet Swat R` |
+| test_00786.pdf | Credit Card Application | Loan Application Form | T2 fast | contains text from Loan Application Form; OCR text | `ICICI Bank Application Form for Credit card Residential Address: 347, Gandhi Chowk, Company Name:Shree Cement Traders LLP T authorise the ba` |
+| test_01281.pdf | Class 12 Marksheet | Class 10 Marksheet | T1 rule | title missing; contains text from Class 10 Marksheet; OCR text | `BOARD OF INTERMEDIATE EDUCATION TELANGANA Stream Science Commerce Arts FACULTY:Manager YEAR OF EXAMINATION: 2022 Subject Theory Practical To` |
+
+## `test_hard_real_llm`: 32 wrong of 1191 automatic labels (2.69%); 9 sent to human review
+
+Confusion matrix of automatic labels (rows = true, columns = predicted, * = critical; off-diagonal cells are errors):
+
+| true \ pred | BankSt | Legal* | POI* | POA | LoanApp | Salary | ITR* | Property* | CCApp | CCStmt | X | XII | CompBR | GST* | AuditFS |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BankSt | 164 | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| Legal* | · | 59 | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| POI* | · | · | 140 | **5** | · | · | · | · | · | · | · | · | · | · | · |
+| POA | · | · | **8** | 118 | · | · | · | · | · | · | · | · | · | · | · |
+| LoanApp | · | · | · | · | 89 | · | · | · | · | · | · | · | · | · | · |
+| Salary | · | · | · | · | **4** | 112 | · | · | · | · | · | · | · | · | · |
+| ITR* | · | · | · | · | · | · | 94 | · | · | · | · | · | · | · | · |
+| Property* | · | **2** | · | · | · | · | · | 79 | · | · | · | · | · | · | · |
+| CCApp | · | · | · | · | **5** | · | · | · | 64 | · | · | · | · | · | · |
+| CCStmt | **2** | · | · | · | · | · | · | · | · | 65 | · | · | · | · | · |
+| X | · | · | · | · | · | · | · | · | · | · | 28 | **1** | · | · | · |
+| XII | · | · | · | · | · | · | · | · | · | · | **4** | 23 | · | · | · |
+| CompBR | · | · | · | · | · | · | · | · | · | · | · | · | 15 | · | · |
+| GST* | · | · | · | · | · | · | · | · | · | · | · | · | · | 68 | · |
+| AuditFS | · | · | · | · | · | · | **1** | · | · | · | · | · | · | · | 41 |
 
 Most common confusions:
 
 * Proof of Address → Proof of Identity: 8
-* Credit Card Application → Loan Application Form: 3
-* Property & Collateral → Loan Application Form: 3
-* Loan Application Form → Property & Collateral: 2
-* Class 12 Marksheet → Class 10 Marksheet: 2
-* ITR → Loan Application Form: 2
-* Bank Statement → Loan Application Form: 2
-* Credit Card Application → Property & Collateral: 1
-* Credit Card Statement → Credit Card Application: 1
-* Proof of Address → Property & Collateral: 1
-
-Critical documents auto-labelled as something else: **8**
-
-What the wrong documents have in common (one document can have several flags):
-
-* OCR text: 35 of 37
-* severely degraded scan: 26 of 37
-* short text (<300 chars): 22 of 37
-* title missing: 9 of 37
-* identity/address policy boundary: 8 of 37
-* contains text from Salary Slip: 2 of 37
-* contains text from Loan Application Form: 1 of 37
-* contains text from Legal Contract: 1 of 37
-* contains text from ITR: 1 of 37
-* contains text from Class 10 Marksheet: 1 of 37
-* contains text from Audited Financial Statements: 1 of 37
-
-Annotated failures (up to 12, critical classes first):
-
-| File | True | Predicted | Stage | Why it is hard | Text (first 140 chars) |
-|---|---|---|---|---|---|
-| test_01715.jpg | Proof of Identity | Loan Application Form | T2 fast | severely degraded scan; OCR text; only 112 chars of text | `a ham set os nine eS NY OENe, woreme / oe Cmte ROEM SARE mers Pte Lal re haem ter eee ee OE ORRIN ROC ane ere` |
-| test_02265.tiff | Property & Collateral | Loan Application Form | T2 fast | contains text from Legal Contract; severely degraded scan; OCR text; only 260 chars of text | `Sees hs Me ot RD Regards Reemen 56 ED ame REE tame ee he tee ee eee NaeN She pee ony Set mien, Barons, RS Ne OC AS RERUN TOM RRR ek mi UR ie` |
-| test_03414.pdf | GST Registration/Return | Loan Application Form | T3 strong | severely degraded scan; OCR text; only 148 chars of text | `Ghia — + Ne oot aie qn ae ~~ ~~ ~~ een ee ime one ay. angen, 2g a Ne eee Cg 8 eee ne: Stila ad “op ARNON cere en gn <aen, —_— gener. «tage F` |
-| test_00924.tiff | Property & Collateral | Loan Application Form | T2 fast | title missing; severely degraded scan; OCR text; only 219 chars of text | `a es tee > © ee ot eee Or Se ee ate eee ee Ghee Gee Se ee emt eee ae eee Oe eleead — ow led iadinaaed eee te at esis eee eee Nem <0 eee & en` |
-| test_00324.tiff | Property & Collateral | Credit Card Application | T3 strong | severely degraded scan; OCR text | `mga Veen Rae NF OO end mye tag tere See pant Pee te ew he. tents tote nee ot Pepys. Seen ah aenat, pa n SELLE GY TE PROPERTY teed tr Sith ty` |
-| test_00285.pdf | Property & Collateral | Loan Application Form | T2 fast | severely degraded scan; OCR text; only 266 chars of text | `yee & tee ot eRe fae Pere Ot OW Eee Merge we te owe —~ foe bes we “eres ey COE ft Ge Cee a ee 1) CCE See OW CUP ER -e1e CURE & Pe aaeret men` |
-| test_02761.pdf | ITR | Loan Application Form | T2 fast | contains text from Salary Slip; severely degraded scan; OCR text; only 108 chars of text | `oe ey me . ~ _—_ ee ey FO o> anal 07 ee: ce eae ew. re ere ee ee ee Sede ocean ken See . agee . we may * . .` |
-| test_02517.pdf | ITR | Loan Application Form | T2 fast | contains text from Salary Slip; severely degraded scan; OCR text | `Rie oe wig ee ee “. ‘ . ot - aan wifes . .. es, ae en ae. Toe Nt : Bo ") 3? : Co L Soe, « : ae eos * . 2 cot _ ee Mage alg” “Oe . . voces . ` |
-| test_00786.pdf | Credit Card Application | Loan Application Form | T2 fast | contains text from Loan Application Form; OCR text | `ICICI Bank Application Form for Credit card Residential Address: 347, Gandhi Chowk, Company Name:Shree Cement Traders LLP T authorise the ba` |
-| test_02407.tiff | Credit Card Application | Loan Application Form | T2 fast | severely degraded scan; OCR text; only 160 chars of text | `oo nee ceases ST Nn te emapmeeen - seme, estntemmtmanatieemmean teal ane a ee. ae a ee Se ot Seis mt Nae = Sin odie an a on ae ee a sit teet` |
-| test_00174.pdf | Credit Card Application | Property & Collateral | T2 fast | title missing; OCR text | `nt i 1 e Wig 2 A ed Pa e's Se a (oe iia Sree naar © tog Oe ee os Nan J an a Tl ae es Wi de at SS Ate oy Oy ae wala Ss i* pie May va hae TES ` |
-| test_02444.pdf | Credit Card Statement | Credit Card Application | T3 strong | severely degraded scan; OCR text; only 81 chars of text | `nem epee: ena - pv —— rsa eee eee SERS ce D-emetn —— Rage Caenebpete Cenneaaiumae` |
-
-## `test_hard_real_llm`: 50 wrong of 1181 automatic labels (4.23%); 19 sent to human review
-
-Confusion matrix of automatic labels (rows = true, columns = predicted, * = critical; off-diagonal cells are errors):
-
-| true \ pred | BankSt | Legal* | POI* | POA | LoanApp | Salary | ITR* | Property* | CCApp | CCStmt | X | XII | CompBR | GST* | AuditFS |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BankSt | 164 | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| Legal* | · | 57 | · | · | **1** | · | · | **1** | · | · | · | · | · | · | · |
-| POI* | · | · | 140 | **4** | **1** | · | · | · | · | · | · | · | · | · | · |
-| POA | · | · | **10** | 114 | **1** | · | · | · | · | · | · | · | · | · | · |
-| LoanApp | · | · | · | · | 88 | · | · | · | · | · | · | · | · | · | · |
-| Salary | · | · | · | · | **4** | 112 | · | · | **1** | · | · | · | · | · | · |
-| ITR* | · | · | · | · | · | · | 94 | · | · | · | · | · | · | · | · |
-| Property* | · | **2** | · | · | **3** | · | · | 72 | **1** | · | · | · | · | · | · |
-| CCApp | · | · | · | · | **6** | · | · | **1** | 60 | · | · | · | · | · | · |
-| CCStmt | **2** | · | · | · | · | · | · | · | · | 65 | · | · | · | · | · |
-| X | · | · | · | · | · | · | · | · | **1** | · | 24 | **1** | · | · | · |
-| XII | · | · | · | · | · | · | · | · | · | · | **5** | 20 | · | · | · |
-| CompBR | · | · | · | · | · | · | · | · | · | · | · | · | 15 | · | · |
-| GST* | · | · | · | · | · | · | **3** | · | · | · | · | · | · | 65 | · |
-| AuditFS | · | · | · | · | · | · | **2** | · | · | · | · | · | · | · | 41 |
-
-Most common confusions:
-
-* Proof of Address → Proof of Identity: 10
-* Credit Card Application → Loan Application Form: 6
-* Class 12 Marksheet → Class 10 Marksheet: 5
+* Proof of Identity → Proof of Address: 5
+* Credit Card Application → Loan Application Form: 5
+* Class 12 Marksheet → Class 10 Marksheet: 4
 * Salary Slip → Loan Application Form: 4
-* Proof of Identity → Proof of Address: 4
-* GST Registration/Return → ITR: 3
-* Property & Collateral → Loan Application Form: 3
 * Credit Card Statement → Bank Statement: 2
-* Audited Financial Statements → ITR: 2
 * Property & Collateral → Legal Contract: 2
+* Audited Financial Statements → ITR: 1
+* Class 10 Marksheet → Class 12 Marksheet: 1
 
-Critical documents auto-labelled as something else: **16**
+Critical documents auto-labelled as something else: **7**
 
 What the wrong documents have in common (one document can have several flags):
 
-* stapled page 2: 31 of 50
-* OCR text: 31 of 50
-* short text (<300 chars): 16 of 50
-* title missing: 16 of 50
-* severely degraded scan: 16 of 50
-* identity/address policy boundary: 14 of 50
-* contains text from Proof of Identity: 6 of 50
-* contains text from Loan Application Form: 6 of 50
-* contains text from Proof of Address: 5 of 50
-* contains text from ITR: 3 of 50
-* contains text from Legal Contract: 3 of 50
-* contains text from Class 10 Marksheet: 2 of 50
-* contains text from Bank Statement: 1 of 50
-* contains text from Class 12 Marksheet: 1 of 50
+* stapled page 2: 24 of 32
+* OCR text: 16 of 32
+* identity/address policy boundary: 13 of 32
+* title missing: 10 of 32
+* short text (<300 chars): 7 of 32
+* contains text from Proof of Identity: 6 of 32
+* contains text from Proof of Address: 5 of 32
+* contains text from Loan Application Form: 5 of 32
+* severely degraded scan: 4 of 32
+* contains text from ITR: 2 of 32
+* contains text from Class 10 Marksheet: 1 of 32
+* contains text from Bank Statement: 1 of 32
+* contains text from Class 12 Marksheet: 1 of 32
+* contains text from Legal Contract: 1 of 32
 
 Annotated failures (up to 12, critical classes first):
 
 | File | True | Predicted | Stage | Why it is hard | Text (first 140 chars) |
 |---|---|---|---|---|---|
-| test_hard_00240.docx | GST Registration/Return | ITR | T1 rule | title missing; stapled page 2 is a ITR | `Goods and Services Network Eligible ITC Input Tax Credit Integrated Tax Central Tax State/UT Tax Cess GSTIN: 71DIPEQ9512O1 Legal Name: Larse` |
-| test_hard_00249.jpg | Proof of Identity | Loan Application Form | T2 fast | contains text from Proof of Address; severely degraded scan; OCR text; only 203 chars of text | `ae — ee Mae 8 Rll vote ID we PH eb eee A merging Matte ty Seer GA code te warty Que mA el Me TRMeen” ae? eC reeree teagretoe of Suettne bode` |
-| test_hard_01187.tiff | Property & Collateral | Loan Application Form | T2 fast | severely degraded scan; OCR text; only 104 chars of text | `Cneyenenndagee @np-QaptenD Cutn- Ord @nGmeen- Cane Qu-eeeeep — / ee nasa Saat pane eiren encngean-ee` |
+| test_hard_00147.jpg | Proof of Identity | Proof of Address | T4 vision-LLM | contains text from Proof of Address; stapled page 2 is a Proof of Address; severely degraded scan; OCR text; only 299 chars of text; identity/address policy boundary | `Pesspet . Type * Couey Come OO Pat te are Curt ENE Cure of mae DOT LG0T? Abr eee ire ww Me Mewes Kaas Ver Percheer ‘Ths card © prow! of cere` |
 | test_hard_00190.xlsx | Proof of Identity | Proof of Address | T4 LLM | contains text from Proof of Address; stapled page 2 is a Proof of Address; identity/address policy boundary | `Passport - Type P Country Code IND Mera Aadhaar Meri Pehchaan Gender FEMALE Place of Birth Help line 1950 Licensing Authority Pin code Passp` |
 | test_hard_00409.jpg | Proof of Identity | Proof of Address | T4 vision-LLM | contains text from Proof of Address; stapled page 2 is a Proof of Address; severely degraded scan; OCR text; only 121 chars of text; identity/address policy boundary | `. aan « fen bee te bee wn G am w wally ahhh WE) ieee Se Ua s nde SU \ th Gagne . aaneectd Sembng Greetings ten deperhinnt` |
 | test_hard_00211.png | Proof of Identity | Proof of Address | T2 fast | contains text from Proof of Address; OCR text; only 234 chars of text; identity/address policy boundary | `Passport - Type P Country Code IND Present address as recorded by the issuing authority Photo Voter ID No: WLV2663773 Signature of holder Ge` |
 | test_hard_00208.docx | Proof of Identity | Proof of Address | T4 LLM | contains text from Proof of Address; only 272 chars of text; identity/address policy boundary | `Aadhaar - Aam Aadmi ka Adhikar HOLDER NAME : Sunita Rao PERMANENT ACCT : 7294I SURNAME : Harish Joshi Scan QR code to Photo Present address ` |
-| test_hard_00072.jpg | GST Registration/Return | ITR | T1 rule | stapled page 2 is a ITR; OCR text | `Goods and Services Form GSTR-3 Monthly Return Eligible ITC Input Tax Credit GSTIM: 214794Miz6 Legal Name: Vedanta Pharma LLP Outward supplie` |
-| test_hard_01139.pdf | GST Registration/Return | ITR | T1 rule | contains text from ITR | `Goods & Services Tax Network Form -3B Monthly Return Where data of the Return of Income has been transmitted electronically GSTIN: 99UITZS32` |
-| test_hard_00067.docx | Legal Contract | Property & Collateral | T1 rule | stapled page 2 is a Property & Collateral | `MASTER SERVICES DEED OF AGREEMENT Any dispute shall be referred to arbitration under the Arbitration and Conciliation Act, 1996. Confidentia` |
 | test_hard_00362.tiff | Property & Collateral | Legal Contract | T2 fast | contains text from Legal Contract; stapled page 2 is a Legal Contract; OCR text | `Agreement for Sele of Property Borrower: Lakshmi Shab Force majeure nether party shall be lishle for delay caused by events beyond reasonabl` |
-| test_hard_00678.pdf | Property & Collateral | Credit Card Application | T2 fast | stapled page 2 is a Legal Contract; OCR text | `pqpeement Gute tamnpeatte Prapety Gale : Qante Pune Quguiwes : ees venine : tag une Pematees Reheonse : O00, Staten eed, Gusdt, Wiest Dengst` |
+| test_hard_00318.tiff | Property & Collateral | Legal Contract | T2 fast | title missing; stapled page 2 is a Legal Contract; OCR text | `Approved panel of the bank Sale Consideration - 1,106,238.73 Buyer - Divya Singh Schedule of Prop. - 346, Station Road, Kolkata, Tamil Nadu ` |
+| test_hard_00680.xlsx | Proof of Address | Proof of Identity | T2 fast | contains text from Proof of Identity; only 177 chars of text; identity/address policy boundary | `EPIC Scan QR code to Photo Electoral Registration Officer Scan QR code to verify C/O Ravi Iyer : Issued on 27/03/2022 Holder Priya Mera Aadh` |
+| test_hard_00587.pdf | Proof of Address | Proof of Identity | T3 strong | contains text from Proof of Identity; stapled page 2 is a Proof of Identity; OCR text; identity/address policy boundary | `PPIC Valid Till 09/09/2016 Gender: Male Patt No: New Del Addr: Pemnanent Address: 263, Gandhi Chow, Hyderabad, Guar 489262 (10; Lakshmi Sing` |
+| test_hard_00706.txt | Class 12 Marksheet | Class 10 Marksheet | T2 fast | title missing; contains text from Class 10 Marksheet | `TAMIL NADU STATE BD SCHOOL Result: PASS Hindi Mathematics Science Social Science Mother's Name: Divya Reddy Controller Examinations NAME OF ` |
+| test_hard_00083.pdf | Credit Card Statement | Bank Statement | T3 strong | contains text from Bank Statement; stapled page 2 is a Bank Statement | `AXIS BANK Period: October 2019 Previous bal Payments Purchases Cash advances Credit Card Bill BILL DATE:02/08/2017 CREDIT LIMIT:89,592.00 TO` |
+| test_hard_00747.jpg | Class 12 Marksheet | Class 10 Marksheet | T1 rule | title missing; stapled page 2 is a Class 10 Marksheet; OCR text | `CENTRAL BOARD SECONDARY EDUCATION Informatics Practices Physical Education Controller of Examinations Accountancy Business Economics FULL NA` |
 
-## `main_llm090`: 37 wrong of 3577 automatic labels (1.03%); 23 sent to human review
+## `main_llm090`: 13 wrong of 3583 automatic labels (0.36%); 17 sent to human review
 
 Confusion matrix of automatic labels (rows = true, columns = predicted, * = critical; off-diagonal cells are errors):
 
 | true \ pred | BankSt | Legal* | POI* | POA | LoanApp | Salary | ITR* | Property* | CCApp | CCStmt | X | XII | CompBR | GST* | AuditFS |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BankSt | 485 | · | · | · | **2** | **1** | · | · | · | · | · | · | · | · | · |
-| Legal* | · | 195 | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| POI* | · | · | 437 | · | **1** | · | · | · | · | · | · | · | · | · | · |
-| POA | · | · | **9** | 344 | **1** | · | · | **1** | · | · | **1** | · | · | · | · |
-| LoanApp | · | · | · | · | 280 | · | · | **2** | · | · | · | · | · | · | · |
+| BankSt | 486 | · | · | · | · | **1** | · | · | · | · | · | · | · | · | · |
+| Legal* | · | 196 | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| POI* | · | · | 434 | **1** | · | · | · | · | · | · | **1** | · | · | · | · |
+| POA | · | · | · | 355 | · | · | · | **1** | · | · | · | · | · | · | · |
+| LoanApp | · | · | · | · | 283 | · | · | · | · | · | · | · | · | · | · |
 | Salary | · | · | · | · | · | 363 | · | · | · | · | · | · | · | · | · |
-| ITR* | · | · | · | · | **1** | · | 264 | · | · | · | · | · | · | · | · |
-| Property* | · | · | · | · | **2** | · | · | 230 | **1** | · | · | · | · | · | · |
-| CCApp | · | · | · | · | **2** | · | · | **1** | 175 | · | · | · | · | · | · |
-| CCStmt | · | · | · | · | **1** | · | · | · | **1** | 214 | · | · | **1** | · | · |
-| X | · | · | · | · | · | · | · | **1** | **1** | · | 102 | · | · | · | · |
-| XII | · | · | **1** | · | · | · | · | **1** | · | · | **2** | 81 | · | · | · |
-| CompBR | · | · | · | · | · | · | · | · | · | · | · | · | 34 | · | **1** |
-| GST* | · | · | · | · | **1** | · | · | · | · | · | · | · | · | 199 | · |
-| AuditFS | · | · | · | · | · | · | **1** | · | · | · | · | · | · | · | 137 |
+| ITR* | · | · | · | · | · | · | 265 | · | · | · | · | · | · | · | **1** |
+| Property* | · | **1** | · | · | · | · | · | 236 | · | · | · | · | · | · | · |
+| CCApp | · | · | · | · | **1** | · | · | · | 180 | · | · | · | · | · | · |
+| CCStmt | · | · | · | · | · | · | · | · | · | 216 | · | · | **1** | · | · |
+| X | · | · | · | · | · | **1** | · | **1** | · | · | 102 | · | · | · | · |
+| XII | · | · | · | · | · | · | · | · | · | · | **2** | 82 | · | · | · |
+| CompBR | · | · | · | · | · | · | · | · | · | · | · | · | 36 | · | · |
+| GST* | · | · | · | · | · | · | · | · | · | · | · | · | · | 199 | **1** |
+| AuditFS | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 137 |
 
 Most common confusions:
 
-* Proof of Address → Proof of Identity: 9
-* Credit Card Application → Loan Application Form: 2
-* Loan Application Form → Property & Collateral: 2
-* Property & Collateral → Loan Application Form: 2
 * Class 12 Marksheet → Class 10 Marksheet: 2
-* Bank Statement → Loan Application Form: 2
-* Credit Card Application → Property & Collateral: 1
-* Credit Card Statement → Credit Card Application: 1
-* Proof of Address → Property & Collateral: 1
-* Proof of Identity → Loan Application Form: 1
+* Credit Card Application → Loan Application Form: 1
+* Proof of Identity → Proof of Address: 1
+* Proof of Identity → Class 10 Marksheet: 1
+* Bank Statement → Salary Slip: 1
+* Class 10 Marksheet → Property & Collateral: 1
+* GST Registration/Return → Audited Financial Statements: 1
+* Credit Card Statement → Company Constitution & BR: 1
+* ITR → Audited Financial Statements: 1
+* Class 10 Marksheet → Salary Slip: 1
 
-Critical documents auto-labelled as something else: **6**
+Critical documents auto-labelled as something else: **5**
 
 What the wrong documents have in common (one document can have several flags):
 
-* OCR text: 35 of 37
-* severely degraded scan: 26 of 37
-* short text (<300 chars): 23 of 37
-* title missing: 9 of 37
-* identity/address policy boundary: 9 of 37
-* contains text from Loan Application Form: 1 of 37
-* contains text from Legal Contract: 1 of 37
-* contains text from ITR: 1 of 37
-* contains text from Class 10 Marksheet: 1 of 37
-* contains text from Salary Slip: 1 of 37
-* contains text from Audited Financial Statements: 1 of 37
+* OCR text: 13 of 13
+* short text (<300 chars): 9 of 13
+* severely degraded scan: 8 of 13
+* title missing: 3 of 13
+* contains text from Loan Application Form: 1 of 13
+* contains text from Proof of Address: 1 of 13
+* identity/address policy boundary: 1 of 13
+* contains text from Class 10 Marksheet: 1 of 13
+* contains text from Salary Slip: 1 of 13
 
 Annotated failures (up to 12, critical classes first):
 
 | File | True | Predicted | Stage | Why it is hard | Text (first 140 chars) |
 |---|---|---|---|---|---|
-| test_01715.jpg | Proof of Identity | Loan Application Form | T2 fast | severely degraded scan; OCR text; only 112 chars of text | `a ham set os nine eS NY OENe, woreme / oe Cmte ROEM SARE mers Pte Lal re haem ter eee ee OE ORRIN ROC ane ere` |
-| test_02265.tiff | Property & Collateral | Loan Application Form | T2 fast | contains text from Legal Contract; severely degraded scan; OCR text; only 260 chars of text | `Sees hs Me ot RD Regards Reemen 56 ED ame REE tame ee he tee ee eee NaeN She pee ony Set mien, Barons, RS Ne OC AS RERUN TOM RRR ek mi UR ie` |
-| test_03414.pdf | GST Registration/Return | Loan Application Form | T3 strong | severely degraded scan; OCR text; only 148 chars of text | `Ghia — + Ne oot aie qn ae ~~ ~~ ~~ een ee ime one ay. angen, 2g a Ne eee Cg 8 eee ne: Stila ad “op ARNON cere en gn <aen, —_— gener. «tage F` |
-| test_00924.tiff | Property & Collateral | Loan Application Form | T2 fast | title missing; severely degraded scan; OCR text; only 219 chars of text | `a es tee > © ee ot eee Or Se ee ate eee ee Ghee Gee Se ee emt eee ae eee Oe eleead — ow led iadinaaed eee te at esis eee eee Nem <0 eee & en` |
-| test_00324.tiff | Property & Collateral | Credit Card Application | T3 strong | severely degraded scan; OCR text | `mga Veen Rae NF OO end mye tag tere See pant Pee te ew he. tents tote nee ot Pepys. Seen ah aenat, pa n SELLE GY TE PROPERTY teed tr Sith ty` |
-| test_02761.pdf | ITR | Loan Application Form | T2 fast | contains text from Salary Slip; severely degraded scan; OCR text; only 108 chars of text | `oe ey me . ~ _—_ ee ey FO o> anal 07 ee: ce eae ew. re ere ee ee ee Sede ocean ken See . agee . we may * . .` |
+| test_01149.jpg | Proof of Identity | Proof of Address | T4 vision-LLM | contains text from Proof of Address; severely degraded scan; OCR text; only 257 chars of text; identity/address policy boundary | `Pemepot - Type P Country Coke IND Pree of Barth tawwdet Pema Thee cael pred od ebro ont ctetteenstty, Pemegoet Ne ENT seg? Ahtreee Peer bart` |
+| test_02498.png | Proof of Identity | Class 10 Marksheet | T4 vision-LLM | severely degraded scan; OCR text; only 169 chars of text | `cae jan bean te tae CASER A ay ely One emeanh was ER aconed wan mapa em Se eS a) Gum GR ace & waty (me Aatem tes Coen O08 ebevren GQppunse ¢` |
+| test_03414.pdf | GST Registration/Return | Audited Financial Statements | T4 vision-LLM | severely degraded scan; OCR text; only 148 chars of text | `Ghia — + Ne oot aie qn ae ~~ ~~ ~~ een ee ime one ay. angen, 2g a Ne eee Cg 8 eee ne: Stila ad “op ARNON cere en gn <aen, —_— gener. «tage F` |
+| test_02761.pdf | ITR | Audited Financial Statements | T4 vision-LLM | contains text from Salary Slip; severely degraded scan; OCR text; only 108 chars of text | `oe ey me . ~ _—_ ee ey FO o> anal 07 ee: ce eae ew. re ere ee ee ee Sede ocean ken See . agee . we may * . .` |
+| test_03198.tiff | Property & Collateral | Legal Contract | T4 vision-LLM | title missing; OCR text; only 120 chars of text | `/ Poe Woe RIaAe ; Sa, : . “Bebb eqble velee and distcens velie sesgened by the approved valuer. Marner Valve 19/002, 8D.` |
 | test_00786.pdf | Credit Card Application | Loan Application Form | T2 fast | contains text from Loan Application Form; OCR text | `ICICI Bank Application Form for Credit card Residential Address: 347, Gandhi Chowk, Company Name:Shree Cement Traders LLP T authorise the ba` |
-| test_02407.tiff | Credit Card Application | Loan Application Form | T2 fast | severely degraded scan; OCR text; only 160 chars of text | `oo nee ceases ST Nn te emapmeeen - seme, estntemmtmanatieemmean teal ane a ee. ae a ee Se ot Seis mt Nae = Sin odie an a on ae ee a sit teet` |
-| test_00174.pdf | Credit Card Application | Property & Collateral | T2 fast | title missing; OCR text | `nt i 1 e Wig 2 A ed Pa e's Se a (oe iia Sree naar © tog Oe ee os Nan J an a Tl ae es Wi de at SS Ate oy Oy ae wala Ss i* pie May va hae TES ` |
-| test_02444.pdf | Credit Card Statement | Credit Card Application | T3 strong | severely degraded scan; OCR text; only 81 chars of text | `nem epee: ena - pv —— rsa eee eee SERS ce D-emetn —— Rage Caenebpete Cenneaaiumae` |
-| test_02127.jpg | Proof of Address | Property & Collateral | T2 fast | OCR text | `a ihiones ua ET pea cg wats RAS Pats Ree and te dee ee ae eg AON RO Wel fe ee ae ras . ane cen a aE ce ee aS ne ay ACHE abide “Re dens Shree` |
-| test_02000.pdf | Loan Application Form | Property & Collateral | T3 strong | title missing; severely degraded scan; OCR text; only 265 chars of text | `Scatenlitis eaten: to diet iiatninn, Witte: Stati . ’ oe - . ? > : . aye cts Hn . - . . . , x , : “ aot , . ‘ . a a . on + Ve . . _ . an . 7` |
+| test_03056.tiff | Bank Statement | Salary Slip | T4 vision-LLM | severely degraded scan; OCR text; only 3 chars of text | `= 3` |
+| test_01824.tiff | Class 10 Marksheet | Property & Collateral | T4 vision-LLM | severely degraded scan; OCR text; only 23 chars of text | `me _ . e a no ot ae roY` |
+| test_01281.pdf | Class 12 Marksheet | Class 10 Marksheet | T1 rule | title missing; contains text from Class 10 Marksheet; OCR text | `BOARD OF INTERMEDIATE EDUCATION TELANGANA Stream Science Commerce Arts FACULTY:Manager YEAR OF EXAMINATION: 2022 Subject Theory Practical To` |
+| test_02632.jpg | Credit Card Statement | Company Constitution & BR | T4 vision-LLM | severely degraded scan; OCR text; only 5 chars of text | `ill /` |
+| test_03073.jpg | Class 10 Marksheet | Salary Slip | T4 vision-LLM | OCR text | `Fs nse seiko x Seaciaimels pail Sea ie 3 PEE SA GES aaa vei CO pNes Sapeily diet rae eae aay yf ee oka eae Lae ae eee: StS eta, are lerphtia` |
+| test_00706.pdf | Proof of Address | Property & Collateral | T4 vision-LLM | title missing; OCR text; only 204 chars of text | `Date of lsu: 11/02/2017 Ades 937, ctr 39, dor, West Bengal -$26848 Holder, Kartik Das WO: Divya Chopra Ades proof sued unde the relevant rls` |
 
-## `test_hard_llm090`: 45 wrong of 1178 automatic labels (3.82%); 22 sent to human review
+## `test_hard_llm090`: 34 wrong of 1183 automatic labels (2.87%); 17 sent to human review
 
 Confusion matrix of automatic labels (rows = true, columns = predicted, * = critical; off-diagonal cells are errors):
 
 | true \ pred | BankSt | Legal* | POI* | POA | LoanApp | Salary | ITR* | Property* | CCApp | CCStmt | X | XII | CompBR | GST* | AuditFS |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BankSt | 164 | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| Legal* | · | 57 | · | · | **1** | · | · | **1** | · | · | · | · | · | · | · |
-| POI* | · | · | 141 | **1** | **1** | · | · | · | · | · | · | · | · | · | · |
-| POA | · | · | **10** | 112 | **1** | · | · | · | · | · | · | · | · | · | · |
+| BankSt | 163 | · | · | · | · | **1** | · | · | · | · | · | · | · | · | · |
+| Legal* | · | 58 | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| POI* | · | · | 143 | **2** | · | · | · | · | · | · | · | · | · | · | · |
+| POA | · | · | **8** | 115 | · | · | · | · | · | · | · | · | · | · | · |
 | LoanApp | · | · | · | · | 88 | · | · | · | **1** | · | · | · | · | · | · |
-| Salary | · | · | · | · | **3** | 113 | · | · | · | · | · | · | · | · | · |
+| Salary | · | · | · | · | **2** | 113 | · | · | · | · | · | · | · | · | · |
 | ITR* | · | · | · | · | · | · | 94 | · | · | · | · | · | · | · | · |
-| Property* | · | **3** | · | · | **2** | · | · | 73 | · | **1** | · | · | · | · | · |
-| CCApp | · | · | · | · | **5** | · | · | **1** | 62 | · | · | · | · | · | · |
+| Property* | · | **3** | · | · | · | · | · | 77 | · | **1** | · | · | · | · | · |
+| CCApp | · | · | · | · | **6** | · | · | · | 62 | · | · | · | · | · | · |
 | CCStmt | **2** | · | · | · | · | · | · | · | · | 63 | · | · | · | · | · |
-| X | · | · | · | · | · | · | · | · | · | · | 27 | **1** | · | · | · |
-| XII | · | · | · | · | · | · | · | · | · | · | **5** | 19 | · | · | · |
-| CompBR | · | · | · | · | · | · | · | · | · | · | · | · | 15 | · | · |
-| GST* | · | · | · | · | · | · | **4** | · | · | · | · | · | · | 64 | · |
-| AuditFS | · | · | · | · | · | · | **2** | · | · | · | · | · | · | · | 41 |
+| X | · | · | · | · | · | · | · | · | · | · | 28 | **1** | · | · | · |
+| XII | · | · | · | · | · | · | · | · | · | · | **4** | 22 | · | · | · |
+| CompBR | **1** | · | · | · | · | · | · | · | · | · | · | · | 14 | · | · |
+| GST* | · | · | · | · | · | · | **1** | · | · | · | · | · | · | 67 | · |
+| AuditFS | · | · | · | · | · | · | **1** | · | · | · | · | · | · | · | 42 |
 
 Most common confusions:
 
-* Proof of Address → Proof of Identity: 10
-* Class 12 Marksheet → Class 10 Marksheet: 5
-* Credit Card Application → Loan Application Form: 5
-* GST Registration/Return → ITR: 4
-* Salary Slip → Loan Application Form: 3
+* Proof of Address → Proof of Identity: 8
+* Credit Card Application → Loan Application Form: 6
+* Class 12 Marksheet → Class 10 Marksheet: 4
 * Property & Collateral → Legal Contract: 3
 * Credit Card Statement → Bank Statement: 2
-* Audited Financial Statements → ITR: 2
-* Property & Collateral → Loan Application Form: 2
-* Proof of Identity → Loan Application Form: 1
+* Salary Slip → Loan Application Form: 2
+* Proof of Identity → Proof of Address: 2
+* Audited Financial Statements → ITR: 1
+* Class 10 Marksheet → Class 12 Marksheet: 1
+* Company Constitution & BR → Bank Statement: 1
 
-Critical documents auto-labelled as something else: **14**
+Critical documents auto-labelled as something else: **7**
 
 What the wrong documents have in common (one document can have several flags):
 
-* OCR text: 29 of 45
-* stapled page 2: 25 of 45
-* title missing: 17 of 45
-* short text (<300 chars): 14 of 45
-* severely degraded scan: 13 of 45
-* identity/address policy boundary: 11 of 45
-* contains text from Proof of Identity: 6 of 45
-* contains text from Loan Application Form: 4 of 45
-* contains text from Legal Contract: 4 of 45
-* contains text from ITR: 3 of 45
-* contains text from Class 10 Marksheet: 2 of 45
-* contains text from Proof of Address: 2 of 45
-* contains text from Bank Statement: 1 of 45
-* contains text from Salary Slip: 1 of 45
+* OCR text: 22 of 34
+* stapled page 2: 19 of 34
+* title missing: 13 of 34
+* identity/address policy boundary: 10 of 34
+* short text (<300 chars): 8 of 34
+* contains text from Proof of Identity: 6 of 34
+* severely degraded scan: 4 of 34
+* contains text from Loan Application Form: 3 of 34
+* contains text from Proof of Address: 2 of 34
+* contains text from Legal Contract: 2 of 34
+* contains text from Class 10 Marksheet: 1 of 34
+* contains text from Bank Statement: 1 of 34
+* contains text from ITR: 1 of 34
+* contains text from Salary Slip: 1 of 34
 
 Annotated failures (up to 12, critical classes first):
 
 | File | True | Predicted | Stage | Why it is hard | Text (first 140 chars) |
 |---|---|---|---|---|---|
-| test_hard_00240.docx | GST Registration/Return | ITR | T1 rule | title missing; stapled page 2 is a ITR | `Goods and Services Network Eligible ITC Input Tax Credit Integrated Tax Central Tax State/UT Tax Cess GSTIN: 71DIPEQ9512O1 Legal Name: Larse` |
-| test_hard_00249.jpg | Proof of Identity | Loan Application Form | T2 fast | contains text from Proof of Address; severely degraded scan; OCR text; only 203 chars of text | `ae — ee Mae 8 Rll vote ID we PH eb eee A merging Matte ty Seer GA code te warty Que mA el Me TRMeen” ae? eC reeree teagretoe of Suettne bode` |
 | test_hard_00211.png | Proof of Identity | Proof of Address | T2 fast | contains text from Proof of Address; OCR text; only 234 chars of text; identity/address policy boundary | `Passport - Type P Country Code IND Present address as recorded by the issuing authority Photo Voter ID No: WLV2663773 Signature of holder Ge` |
-| test_hard_00072.jpg | GST Registration/Return | ITR | T1 rule | stapled page 2 is a ITR; OCR text | `Goods and Services Form GSTR-3 Monthly Return Eligible ITC Input Tax Credit GSTIM: 214794Miz6 Legal Name: Vedanta Pharma LLP Outward supplie` |
-| test_hard_01139.pdf | GST Registration/Return | ITR | T1 rule | contains text from ITR | `Goods & Services Tax Network Form -3B Monthly Return Where data of the Return of Income has been transmitted electronically GSTIN: 99UITZS32` |
-| test_hard_00067.docx | Legal Contract | Property & Collateral | T1 rule | stapled page 2 is a Property & Collateral | `MASTER SERVICES DEED OF AGREEMENT Any dispute shall be referred to arbitration under the Arbitration and Conciliation Act, 1996. Confidentia` |
 | test_hard_00731.pdf | GST Registration/Return | ITR | T4 vision-LLM | title missing; severely degraded scan; OCR text; only 23 chars of text | `-— 4 niananmnqnenams —_` |
 | test_hard_00362.tiff | Property & Collateral | Legal Contract | T2 fast | contains text from Legal Contract; stapled page 2 is a Legal Contract; OCR text | `Agreement for Sele of Property Borrower: Lakshmi Shab Force majeure nether party shall be lishle for delay caused by events beyond reasonabl` |
 | test_hard_00678.pdf | Property & Collateral | Legal Contract | T4 vision-LLM | stapled page 2 is a Legal Contract; OCR text | `pqpeement Gute tamnpeatte Prapety Gale : Qante Pune Quguiwes : ees venine : tag une Pematees Reheonse : O00, Staten eed, Gusdt, Wiest Dengst` |
 | test_hard_01097.pdf | Property & Collateral | Credit Card Statement | T4 vision-LLM | title missing; contains text from Legal Contract; severely degraded scan; OCR text; only 54 chars of text | `me eee ed a ne enone @abustGmecnemmenteqenss. pa ea J` |
+| test_hard_00463.pdf | Proof of Identity | Proof of Address | T4 vision-LLM | contains text from Proof of Address; OCR text; only 231 chars of text; identity/address policy boundary | `Passat PC ND Date of lsue 25/09/2024 authority Lneome Tax Departmen 8/0; Rab Singh Avdhaar Pebehaan Assembly Constituency No and Name This e` |
 | test_hard_00318.tiff | Property & Collateral | Legal Contract | T2 fast | title missing; stapled page 2 is a Legal Contract; OCR text | `Approved panel of the bank Sale Consideration - 1,106,238.73 Buyer - Divya Singh Schedule of Prop. - 346, Station Road, Kolkata, Tamil Nadu ` |
-| test_hard_00839.tiff | Property & Collateral | Loan Application Form | T2 fast | contains text from Legal Contract; severely degraded scan; OCR text; only 100 chars of text | `asta dl eel en I, NE, IRAN nee cnceentienrener ante soma acetone ltt ~~ + ae i wee we ee a gy eee` |
+| test_hard_00680.xlsx | Proof of Address | Proof of Identity | T2 fast | contains text from Proof of Identity; only 177 chars of text; identity/address policy boundary | `EPIC Scan QR code to Photo Electoral Registration Officer Scan QR code to verify C/O Ravi Iyer : Issued on 27/03/2022 Holder Priya Mera Aadh` |
+| test_hard_00587.pdf | Proof of Address | Proof of Identity | T3 strong | contains text from Proof of Identity; stapled page 2 is a Proof of Identity; OCR text; identity/address policy boundary | `PPIC Valid Till 09/09/2016 Gender: Male Patt No: New Del Addr: Pemnanent Address: 263, Gandhi Chow, Hyderabad, Guar 489262 (10; Lakshmi Sing` |
+| test_hard_00706.txt | Class 12 Marksheet | Class 10 Marksheet | T2 fast | title missing; contains text from Class 10 Marksheet | `TAMIL NADU STATE BD SCHOOL Result: PASS Hindi Mathematics Science Social Science Mother's Name: Divya Reddy Controller Examinations NAME OF ` |
+| test_hard_00083.pdf | Credit Card Statement | Bank Statement | T3 strong | contains text from Bank Statement; stapled page 2 is a Bank Statement | `AXIS BANK Period: October 2019 Previous bal Payments Purchases Cash advances Credit Card Bill BILL DATE:02/08/2017 CREDIT LIMIT:89,592.00 TO` |
+| test_hard_00747.jpg | Class 12 Marksheet | Class 10 Marksheet | T1 rule | title missing; stapled page 2 is a Class 10 Marksheet; OCR text | `CENTRAL BOARD SECONDARY EDUCATION Informatics Practices Physical Education Controller of Examinations Accountancy Business Economics FULL NA` |

@@ -88,6 +88,90 @@ class TestExtractEdgeCases(unittest.TestCase):
             self.assertEqual(extract(self.w(n, b))["route"], "error")
 
 
+def make_ole(streams):
+    """Minimal OLE compound file (CFB v3) with root-level streams, each padded past the
+    4,096-byte mini-stream cutoff so it lives in regular sectors. Enough to stand in for an
+    Outlook .msg in tests; no library writes new OLE files."""
+    import struct
+    END, FREE, FATS, NOS = 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFD, 0xFFFFFFFF
+    datas = [d + b"\0" * (-len(d) % 512) if len(d) >= 4096 else (d + b"\0" * (4096 - len(d))) for _, d in streams]
+    fat, nxt, starts = [FATS, END], 2, []
+    for d in datas:
+        n = len(d) // 512; starts.append(nxt)
+        fat += [nxt + i + 1 for i in range(n - 1)] + [END]; nxt += n
+    fat += [FREE] * (128 - len(fat))
+    def entry(name, typ, child=NOS, right=NOS, start=END, size=0):
+        nm = (name + "\0").encode("utf-16-le")
+        return (nm.ljust(64, b"\0") + struct.pack("<HBBIII", len(nm), typ, 1, NOS, right, child)
+                + b"\0" * 16 + b"\0" * 4 + b"\0" * 16 + struct.pack("<IQ", start, size))
+    names = [n for n, _ in streams]
+    ents = [entry("Root Entry", 5, child=1)]
+    for i, (n, d) in enumerate(streams):
+        ents.append(entry(n, 2, right=(i + 2 if i + 1 < len(streams) else NOS), start=starts[i], size=len(datas[i])))
+    dirsec = b"".join(ents).ljust(512 * ((len(ents) + 3) // 4), b"\0")
+    assert len(dirsec) == 512, "test helper supports up to 3 streams"
+    hdr = (bytes.fromhex("d0cf11e0a1b11ae1") + b"\0" * 16 + struct.pack("<HHHHH", 0x3E, 3, 0xFFFE, 9, 6) + b"\0" * 6
+           + struct.pack("<IIIIIIIII", 0, 1, 1, 0, 4096, END, 0, END, 0) + struct.pack("<I", 0) + struct.pack("<I", FREE) * 108)
+    return hdr + struct.pack("<128I", *fat) + dirsec + b"".join(datas)
+
+
+class TestFormatsFromBrief(unittest.TestCase):
+    """MSG, CSV and ZIP appear in the brief's inventory but not in the synthetic test set."""
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def test_outlook_msg_ole(self):
+        from extract import extract
+        body = "Dear Sir, please find the sale deed and valuation report for the mortgaged property."
+        p = os.path.join(self.d, "mail.msg")
+        open(p, "wb").write(make_ole([("__substg1.0_0037001F", "Collateral documents".encode("utf-16-le")),
+                                      ("__substg1.0_1000001F", body.encode("utf-16-le"))]))
+        e = extract(p)
+        self.assertEqual((e["sniffed"], e["route"]), ("msg", "native"))
+        self.assertIn("Collateral documents", e["text"]); self.assertIn("sale deed", e["text"])
+
+    def test_rfc822_saved_as_msg_still_parses(self):
+        from extract import extract
+        p = os.path.join(self.d, "m.msg")
+        open(p, "wb").write(b"From: a@b.in\nSubject: Salary slip March\n\nNet pay 52,000\n")
+        self.assertIn("Net pay", extract(p)["text"])
+
+    def test_csv(self):
+        from extract import extract
+        p = os.path.join(self.d, "s.csv")
+        open(p, "w").write("Date,Narration,Debit,Credit,Balance\n01-04-2024,NEFT,,5000,25000\n")
+        e = extract(p)
+        self.assertEqual(e["route"], "native"); self.assertIn("Narration", e["text"])
+
+    def test_zip_with_pdf_is_extracted_not_decoded_as_bytes(self):
+        import zipfile, pymupdf
+        from extract import extract
+        doc = pymupdf.open(); doc.new_page().insert_text((72, 72), "GSTR-3B monthly return GSTIN 27AAACB1234F1Z5 " * 3)
+        pdf = os.path.join(self.d, "r.pdf"); doc.save(pdf)
+        p = os.path.join(self.d, "bundle.zip")
+        with zipfile.ZipFile(p, "w") as z:
+            z.write(pdf, "docs/return.pdf"); z.writestr("readme.txt", "x")
+        e = extract(p)
+        self.assertEqual(e["sniffed"], "zip"); self.assertIn("GSTR-3B", e["text"]); self.assertFalse(e["low_text"])
+
+    def test_zip_with_scan_goes_through_ocr(self):
+        import zipfile
+        from PIL import Image, ImageDraw, ImageFont
+        from extract import extract
+        im = Image.new("L", (1400, 300), 255); dr = ImageDraw.Draw(im)
+        try:
+            f = ImageFont.truetype("arial.ttf", 48)
+        except OSError:
+            f = ImageFont.load_default()
+        dr.text((40, 60), "INCOME TAX RETURN ACKNOWLEDGEMENT", fill=0, font=f)
+        jp = os.path.join(self.d, "scan.jpg"); im.save(jp)
+        p = os.path.join(self.d, "scan.zip")
+        with zipfile.ZipFile(p, "w") as z:
+            z.write(jp, "scan.jpg")
+        e = extract(p)
+        self.assertEqual(e["route"], "ocr"); self.assertIn("INCOME", e["text"].upper())
+
+
 class TestDotenv(unittest.TestCase):
     def test_reads_file_and_shell_wins(self):
         p = os.path.join(tempfile.mkdtemp(), ".env")
@@ -173,7 +257,7 @@ class TestGuardAndController(unittest.TestCase):
     def test_ocr_quality_gate(self):
         class C: vocab = {"statement", "account", "opening", "balance"}
         self.assertGreater(PL.ocr_quality(C, "Statement of account opening balance"), PL.OCR_GARBAGE_Q)
-        self.assertLess(PL.ocr_quality(C, "Eo Cosas man POE Seo ail Sea nei Sen Eres whan"), PL.OCR_GARBAGE_Q)
+        self.assertLess(PL.ocr_quality(C, "Eo Cosas man POE Seo ail Sea nei Sen Eres whan were"), PL.OCR_GARBAGE_Q)
         self.assertEqual(PL.ocr_quality(C, "... 12 / ,"), 0.0)
 
     def test_hard_stop_disables_llm_before_budget_breach(self):

@@ -261,8 +261,12 @@ class ApiLLM:
         self.spent_rs += usage[0] * LLM_IN + usage[1] * LLM_OUT
         e = dict(k=k, mode=mode, model=model, raw=raw, usage=usage, metered=bool(u), t=time.strftime("%Y-%m-%d %H:%M:%S"))
         self.cache[k] = e
-        with open(self.cache_path, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps(e) + "\n")
+        # one os.write per entry with O_APPEND, so concurrent runs cannot interleave a line
+        fd = os.open(self.cache_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0))
+        try:
+            os.write(fd, (json.dumps(e) + "\n").encode("utf-8"))
+        finally:
+            os.close(fd)
         self.last_usage, self.last_raw, self.last_cached = usage, raw, False
         return raw
 

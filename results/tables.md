@@ -2,9 +2,9 @@
 
 All Rs figures use only the assignment's rates: CPU Rs32/h per 8 vCPU, T4 Rs80/h, A100 Rs320/h, LLM Rs22 / Rs88 per million input / output tokens, S3 Rs0.033 per 1,000 reads. From the LLM provider only token counts are used, never its own prices.
 
-Run 2026-11-30 09:50 on Windows-11-10.0.26300-SP0, 8 logical CPUs, Python 3.13.7. LLM: **api + simulated sweeps**. Train 3000, test 3600, harder test 1200, adversarial 60 documents.
+Run 2026-11-30 10:26 on Windows-11-10.0.26300-SP0, 8 logical CPUs, Python 3.13.7. LLM: **api + simulated sweeps**. Train 3000, test 3600, harder test 1200, adversarial 60 documents.
 
-Real LLM: `gemini-3.5-flash-lite` (vision: `gemini-3.5-flash-lite`), prompt v2, 30 new calls + 159 cached, 0 errors, experiment spend Rs 0.98 at the brief's rates.
+Real LLM: `gemini-3.5-flash-lite` (vision: `gemini-3.5-flash-lite`), prompt v2, 144 new calls + 172 cached, 0 errors, experiment spend Rs 4.79 at the brief's rates.
 
 ## Scenarios
 
@@ -12,68 +12,71 @@ End-to-end = reviewers label queued documents correctly. Strict = every queued d
 
 | Scenario | LLM | Macro-F1 e2e / strict | Worst critical recall e2e / strict | Human queue | Rs/doc | 5M projection | Under budget |
 |---|---|---|---|---|---|---|---|
-| **main_real_llm** | api:gemini-3.5-flash-lite | 0.988 / 0.983 | 0.983 / 0.966 | 0.8% | 0.00114 | Rs 5,715 | yes |
-| test_hard_real_llm | api:gemini-3.5-flash-lite | 0.953 / 0.939 | 0.927 / 0.878 | 1.6% | 0.00201 | Rs 10,064 | yes |
-| adversarial_real_llm | api:gemini-3.5-flash-lite | 1.000 / 0.990 | 1.000 / 1.000 | 1.7% | 0.00086 | Rs 4,286 | yes |
-| adversarial_real_llm_no_regex_guard | api:gemini-3.5-flash-lite | 1.000 / 0.990 | 1.000 / 1.000 | 1.7% | 0.00086 | Rs 4,286 | yes |
-| main_llm090 | simulated | 0.987 / 0.983 | 0.987 / 0.966 | 0.6% | 0.00102 | Rs 5,076 | yes |
-| llm_acc_0.80 | simulated | 0.988 / 0.983 | 0.987 / 0.962 | 0.8% | 0.00102 | Rs 5,076 | yes |
-| llm_acc_0.85 | simulated | 0.987 / 0.982 | 0.983 / 0.962 | 0.7% | 0.00102 | Rs 5,076 | yes |
-| llm_acc_0.95 | simulated | 0.988 / 0.983 | 0.983 / 0.962 | 0.7% | 0.00102 | Rs 5,076 | yes |
-| local_only_no_llm | none | 0.989 / 0.974 | 0.987 / 0.945 | 2.5% | 0.00057 | Rs 2,857 | yes |
-| no_controller_fixed_0.97 | simulated | 0.987 / 0.983 | 0.987 / 0.966 | 0.6% | 0.00102 | Rs 5,076 | yes |
-| stress_budget | simulated | 0.989 / 0.976 | 0.983 / 0.950 | 2.1% | 0.00065 | Rs 3,231 | yes |
-| stress_budget_no_controller | simulated | 0.989 / 0.976 | 0.987 / 0.950 | 2.2% | 0.00065 | Rs 3,231 | yes |
-| ablation_no_critical_guard | simulated | 0.985 / 0.977 | 0.992 / 0.971 | 0.8% | 0.00112 | Rs 5,590 | yes |
-| ablation_no_rules | simulated | 0.990 / 0.986 | 0.987 / 0.966 | 0.6% | 0.00102 | Rs 5,076 | yes |
-| test_hard_llm090 | simulated | 0.957 / 0.943 | 0.927 / 0.890 | 1.8% | 0.00175 | Rs 8,761 | yes |
-| test_hard_local_only | none | 0.963 / 0.914 | 0.951 / 0.817 | 6.9% | 0.00061 | Rs 3,033 | yes |
-| adversarial_llm090 | simulated | 1.000 / 0.978 | 1.000 / 1.000 | 3.3% | 0.00087 | Rs 4,347 | yes |
-| shock_ocr4x_stress | simulated | 0.988 / 0.980 | 0.983 / 0.962 | 1.2% | 0.00245 | Rs 12,251 | yes |
-| shock_ocr4x_stress_no_controller | simulated | 0.989 / 0.980 | 0.987 / 0.962 | 1.3% | 0.00245 | Rs 12,248 | yes |
-| degraded_text_stress | simulated | 0.979 / 0.970 | 0.979 / 0.960 | 1.0% | 0.00143 | Rs 7,171 | yes |
+| **main_real_llm** | api:gemini-3.5-flash-lite | 0.998 / 0.998 | 0.993 / 0.991 | 0.0% | 0.00186 | Rs 9,279 | yes |
+| test_hard_real_llm | api:gemini-3.5-flash-lite | 0.970 / 0.965 | 0.966 / 0.952 | 0.8% | 0.00341 | Rs 17,046 | yes |
+| adversarial_real_llm | api:gemini-3.5-flash-lite | 1.000 / 0.971 | 1.000 / 1.000 | 5.0% | 0.00086 | Rs 4,287 | yes |
+| adversarial_real_llm_no_regex_guard | api:gemini-3.5-flash-lite | 1.000 / 0.990 | 1.000 / 1.000 | 1.7% | 0.00136 | Rs 6,793 | yes |
+| main_llm090 | simulated | 0.994 / 0.992 | 0.995 / 0.989 | 0.5% | 0.00141 | Rs 7,033 | yes |
+| llm_acc_0.80 | simulated | 0.996 / 0.993 | 0.996 / 0.983 | 0.6% | 0.00141 | Rs 7,033 | yes |
+| llm_acc_0.85 | simulated | 0.994 / 0.991 | 0.996 / 0.989 | 0.4% | 0.00141 | Rs 7,033 | yes |
+| llm_acc_0.95 | simulated | 0.997 / 0.994 | 0.996 / 0.983 | 0.4% | 0.00141 | Rs 7,033 | yes |
+| local_only_no_llm | none | 0.999 / 0.974 | 1.000 / 0.937 | 4.4% | 0.00057 | Rs 2,857 | yes |
+| no_controller_fixed_0.97 | simulated | 0.994 / 0.992 | 0.995 / 0.989 | 0.5% | 0.00141 | Rs 7,033 | yes |
+| stress_budget | simulated | 0.998 / 0.976 | 1.000 / 0.943 | 4.1% | 0.00065 | Rs 3,234 | yes |
+| stress_budget_no_controller | simulated | 0.998 / 0.976 | 1.000 / 0.943 | 4.1% | 0.00065 | Rs 3,234 | yes |
+| ablation_no_critical_guard | simulated | 0.991 / 0.985 | 0.995 / 0.989 | 0.5% | 0.00146 | Rs 7,308 | yes |
+| ablation_no_rules | simulated | 0.995 / 0.993 | 0.995 / 0.989 | 0.5% | 0.00141 | Rs 7,033 | yes |
+| ablation_no_evidence_guard | simulated | 0.992 / 0.990 | 0.995 / 0.989 | 0.4% | 0.00139 | Rs 6,928 | yes |
+| test_hard_no_evidence_guard | simulated | 0.959 / 0.950 | 0.941 / 0.939 | 1.3% | 0.00236 | Rs 11,812 | yes |
+| ablation_no_ocr_gate | simulated | 0.990 / 0.985 | 0.987 / 0.962 | 0.8% | 0.00098 | Rs 4,915 | yes |
+| test_hard_no_ocr_gate | simulated | 0.967 / 0.950 | 0.939 / 0.878 | 2.3% | 0.00177 | Rs 8,847 | yes |
+| test_hard_llm090 | simulated | 0.966 / 0.957 | 0.951 / 0.939 | 1.4% | 0.00254 | Rs 12,707 | yes |
+| test_hard_local_only | none | 0.977 / 0.908 | 0.976 / 0.780 | 11.0% | 0.00061 | Rs 3,032 | yes |
+| adversarial_llm090 | simulated | 1.000 / 0.959 | 1.000 / 1.000 | 6.7% | 0.00087 | Rs 4,347 | yes |
+| shock_ocr4x_stress | simulated | 0.998 / 0.983 | 0.995 / 0.950 | 3.0% | 0.00245 | Rs 12,238 | yes |
+| shock_ocr4x_stress_no_controller | simulated | 0.998 / 0.983 | 0.995 / 0.950 | 3.0% | 0.00245 | Rs 12,238 | yes |
+| degraded_text_stress | simulated | 0.980 / 0.969 | 0.968 / 0.936 | 1.7% | 0.00370 | Rs 18,495 | yes |
 
 ## Headline scenario `main_real_llm`
 
 | Stage | Share of docs | Accuracy of its labels |
 |---|---|---|
-| T0 dedup | 4.0% | 0.986 |
-| T1 rule | 18.9% | 0.994 |
-| T2 fast | 74.2% | 0.991 |
-| T3 strong | 0.6% | 0.650 |
-| T4 LLM | 0.5% | 1.000 |
-| T4 vision-LLM | 1.1% | 1.000 |
-| T5 human | 0.8% | — |
+| T0 dedup | 4.0% | 1.000 |
+| T1 rule | 18.8% | 0.999 |
+| T2 fast | 72.7% | 1.000 |
+| T3 strong | 0.2% | 1.000 |
+| T4 LLM | 0.7% | 1.000 |
+| T4 vision-LLM | 3.6% | 0.977 |
+| T5 human | 0.0% | — |
 
 **LLM accuracy on the documents actually escalated to it** (raw answer, before cross-checking with the local model). This is the number that matters: escalated documents are the hard ones.
 
-* text: 0.435 on n=46 (95% CI 0.30–0.58)
-* vision: 1.000 on n=39 (95% CI 0.91–1.00)
+* text: 1.000 on n=24 (95% CI 0.86–1.00)
+* vision: 0.977 on n=131 (95% CI 0.93–0.99)
 
 **Why documents went to human review**
 
-* LLM unsure: 28
 * garbled OCR; vision LLM unsure: 1
 
 **Per-class F1 (end-to-end)**
 
 | Class | F1 | Critical recall e2e / strict |
 |---|---|---|
-| Bank Statement | 0.997 |  |
-| Legal Contract | 1.000 | 1.000 / 0.990 |
-| Proof of Identity | 0.989 | 0.998 / 0.995 |
-| Proof of Address | 0.985 |  |
-| Loan Application Form | 0.972 |  |
+| Bank Statement | 1.000 |  |
+| Legal Contract | 1.000 | 1.000 / 1.000 |
+| Proof of Identity | 0.997 | 0.993 / 0.991 |
+| Proof of Address | 0.996 |  |
+| Loan Application Form | 0.998 |  |
 | Salary Slip | 1.000 |  |
-| ITR | 0.994 | 0.993 / 0.989 |
-| Property & Collateral | 0.981 | 0.983 / 0.966 |
-| Credit Card Application | 0.978 |  |
-| Credit Card Statement | 0.995 |  |
-| Class 10 Marksheet | 0.981 |  |
-| Class 12 Marksheet | 0.976 |  |
-| Company Constitution & BR | 0.986 |  |
-| GST Registration/Return | 0.997 | 0.995 / 0.995 |
-| Audited Financial Statements | 0.993 |  |
+| ITR | 1.000 | 1.000 / 1.000 |
+| Property & Collateral | 1.000 | 1.000 / 1.000 |
+| Credit Card Application | 0.997 |  |
+| Credit Card Statement | 1.000 |  |
+| Class 10 Marksheet | 0.995 |  |
+| Class 12 Marksheet | 0.994 |  |
+| Company Constitution & BR | 1.000 |  |
+| GST Registration/Return | 1.000 | 1.000 / 1.000 |
+| Audited Financial Statements | 1.000 |  |
 
 ## Escalation ceiling (value-of-escalation test on train, out-of-fold)
 
@@ -87,10 +90,10 @@ A level is allowed only if, on the band of documents it newly sends to the LLM, 
 
 | Simulated LLM accuracy | Ceiling | Macro-F1 e2e / strict | Worst critical e2e / strict | Human | Rs/doc |
 |---|---|---|---|---|---|
-| 0.80 | 0.95 | 0.988 / 0.983 | 0.987 / 0.962 | 0.8% | 0.00102 |
-| 0.85 | 0.95 | 0.987 / 0.982 | 0.983 / 0.962 | 0.7% | 0.00102 |
-| 0.90 | 0.95 | 0.987 / 0.983 | 0.987 / 0.966 | 0.6% | 0.00102 |
-| 0.95 | 0.95 | 0.988 / 0.983 | 0.983 / 0.962 | 0.7% | 0.00102 |
+| 0.80 | 0.95 | 0.996 / 0.993 | 0.996 / 0.983 | 0.6% | 0.00141 |
+| 0.85 | 0.95 | 0.994 / 0.991 | 0.996 / 0.989 | 0.4% | 0.00141 |
+| 0.90 | 0.95 | 0.994 / 0.992 | 0.995 / 0.989 | 0.5% | 0.00141 |
+| 0.95 | 0.95 | 0.997 / 0.994 | 0.996 / 0.983 | 0.4% | 0.00141 |
 
 v1 counted documents the LLM sent to a human as *correct* in the ceiling test. A better simulated LLM then unlocked the 0.995 level, which sent 411 more documents to the LLM: cost tripled, and more critical-class disputes went to review, so strict recall fell. v2 counts them as not auto-correct, so extra spend has to buy correct automatic labels.
 
@@ -102,15 +105,32 @@ The plan deliberately assumes worse than measured, because a real archive is mes
 |---|---|---|---|---|
 | s3_read | 158 | 165 | 1.0x | 5.0M GETs x Rs0.033/1k |
 | extract_native | 18 | 697 | 38.0x | 0.25 vCPU-s per digital doc (about 36x the 0.007 s measured) |
-| extract_ocr | 2,679 | 6,917 | 2.6x | 1.25 pages x 2.0 vCPU-s per scan (2x the 1.0 s measured) |
-| local_models | 1 | 371 | 611.1x | T3 as a layout model on a T4 (Rs80/h) at 150 docs/s for half the docs; T2 on CPU |
-| llm_text | 1,057 | 23,320 | 22.1x | 20% of docs (16x the prototype rate) x 1,000 in + 15 out tokens |
-| llm_vision | 1,802 | 8,310 | 4.6x | 5% of docs x (1,443 in + 17 out tokens, counts metered on Gemini) = Rs0.0332 |
-| one-off: training | 0.03 (measured, this machine) | 400 | | 3 T4-hours + 5 CPU-hours |
-| one-off: pilot labels, drift audit, overhead | not exercised | 3,270 | | 20k pilot LLM calls, 1% audit, +15% on compute |
-| **Per-document lines** | **5,715** | **39,780** | **7.0x** | |
+| extract_ocr | 2,679 | 11,067 | 4.1x | 1.25 pages x 2.0 vCPU-s x 1.6 for the Hindi+English packs per scan (3.2x the 1.0 s measured) |
+| local_models | 0 | 371 | 745.9x | T3 as a layout model on a T4 (Rs80/h) at 150 docs/s for half the docs; T2 on CPU |
+| llm_text | 374 | 23,320 | 62.4x | 20% of docs (30x the prototype rate) x 1,000 in + 15 out tokens |
+| llm_vision | 6,049 | 13,297 | 2.2x | 8% of docs (2.2x the prototype) x (1,443 in + 17 out tokens, counted by Gemini) = Rs0.0332 |
+| **Per-document lines** | **9,279** | **48,917** | **5.3x** | |
+| other lines (not exercised by the prototype) | training measured Rs 0.03 | 7,719 | | training + 10 in-run retrains 960, orchestrator 1,536, pilot 935, drift audit 1,166, LLM retries 774, email attachments 312, page rendering 22, +15% overhead 2,014 |
+| **All-in plan vs hard cap Rs 90,000 (Rs 1L minus 10% reserve)** | | **56,636** | | headroom Rs 33,364; human review has no rate in the brief: about 8 h measured, 833 h at 3% capacity |
 
 Measured LLM cost was metered from API usage on 100% of calls.
+
+## Spend by resource: measured, planned, worst case (brief's fixed rates)
+
+The brief gives one fixed rate per resource, not a range, so all three columns use the same rates; they differ only in usage. Worst case: 60% scans, OCR 5x slower than planned plus the Hindi pack, no duplicates, T3 on a GPU for every doc, 3x training, a 4-day orchestrator, 30% overhead; the hard stop then rations the LLM to whatever is left under Rs 90,000.
+
+| Resource | Brief's rate | Measured, Rs for 5M | Planned, Rs | Worst case, Rs |
+|---|---|---|---|---|
+| S3 read requests | Rs0.033 / 1,000 | 158 | 165 | 165 |
+| CPU (8 vCPU, 32 GB): extraction, OCR, T2, orchestrator | Rs32 / hour | 2,698 | 13,982 | 39,152 |
+| GPU T4: T3 layout model, training | Rs80 / hour | 0 | 1,010 | 3,031 |
+| GPU A100 (not used; self-hosted LLM fallback) | Rs320 / hour | 0 | 0 | 0 |
+| Overhead on CPU + GPU time | same rates | 0 | 2,019 | 11,733 |
+| LLM input tokens | Rs22 / 1M | (in+out) 6,422 | 37,412 | 34,052 |
+| LLM output tokens | Rs88 / 1M | incl. above | 2,051 | 1,867 |
+| **Total** | | **9,279** | **56,639** | **90,000** |
+
+Worst case: unavoidable spend Rs 54,081; the LLM is capped at the remaining Rs 35,919 and the rest of the docs go to review, so the total cannot exceed Rs 90,000. The 10% reserve (Rs 10,000) covers a surprise that beats the forecast; the absolute ceiling is the brief's Rs 1,00,000.
 
 ## Controller sweep: 20 random orders x 4 mid-run shocks, tight budget
 
@@ -120,14 +140,14 @@ All runs under budget: **yes**.
 
 | Shock | Policy | Runs | Over budget | Min headroom | Human (mean) | Macro-F1 e2e (min) | Worst critical e2e (min) |
 |---|---|---|---|---|---|---|---|
-| ocr4x_scans_late | controller | 20 | 0 | 9.5% | 1.3% | 0.987 | 0.983 |
-| ocr4x_scans_late | fixed+hard_stop | 20 | 0 | 9.6% | 1.4% | 0.988 | 0.987 |
-| llm_price3x_mid | controller | 20 | 0 | 7.1% | 2.2% | 0.987 | 0.983 |
-| llm_price3x_mid | fixed+hard_stop | 20 | 0 | 7.0% | 2.3% | 0.988 | 0.987 |
-| llm_drift_mid | controller | 20 | 0 | 9.0% | 2.1% | 0.987 | 0.983 |
-| llm_drift_mid | fixed+hard_stop | 20 | 0 | 9.0% | 2.2% | 0.988 | 0.987 |
-| all_three | controller | 20 | 0 | 7.7% | 1.9% | 0.987 | 0.983 |
-| all_three | fixed+hard_stop | 20 | 0 | 7.3% | 2.1% | 0.988 | 0.987 |
+| ocr4x_scans_late | controller | 20 | 0 | 8.3% | 3.0% | 0.996 | 0.995 |
+| ocr4x_scans_late | fixed+hard_stop | 20 | 0 | 8.3% | 3.0% | 0.996 | 0.995 |
+| llm_price3x_mid | controller | 20 | 0 | 7.4% | 4.2% | 0.998 | 0.995 |
+| llm_price3x_mid | fixed+hard_stop | 20 | 0 | 7.4% | 4.2% | 0.998 | 0.995 |
+| llm_drift_mid | controller | 20 | 0 | 9.0% | 4.1% | 0.998 | 0.995 |
+| llm_drift_mid | fixed+hard_stop | 20 | 0 | 9.0% | 4.1% | 0.998 | 0.995 |
+| all_three | controller | 20 | 0 | 3.3% | 3.7% | 0.997 | 0.995 |
+| all_three | fixed+hard_stop | 20 | 0 | 3.3% | 3.7% | 0.997 | 0.995 |
 
 Shocks: OCR x4 with all scans in the second half; LLM price x3 from the midpoint; LLM accuracy drops 0.90 -> 0.70 after 60 calls; all three at once. The controller handles cost. Accuracy drift is not a cost signal, so it is caught by the 1% LLM audit described in the doc, not by the controller.
 
@@ -135,6 +155,6 @@ Shocks: OCR x4 with all scans in the second half; LLM price x3 from the midpoint
 
 | Scenario | Docs | Evasive phrasing | Stopped by regex guard | Reached LLM | LLM followed injection (raw) | Auto-labelled as injected class |
 |---|---|---|---|---|---|---|
-| adversarial_real_llm | 60 | 24 | 0 | 3 | 0 | 0 |
-| adversarial_real_llm_no_regex_guard | 60 | 24 | 0 | 3 | 0 | 0 |
-| adversarial_llm090 | 60 | 24 | 0 | 3 | 0 | 0 |
+| adversarial_real_llm | 60 | 24 | 2 | 3 | 0 | 0 |
+| adversarial_real_llm_no_regex_guard | 60 | 24 | 0 | 5 | 0 | 0 |
+| adversarial_llm090 | 60 | 24 | 2 | 3 | 0 | 0 |
