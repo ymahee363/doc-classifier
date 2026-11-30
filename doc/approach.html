@@ -1,152 +1,66 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>IDFY Assignment - Mahendra Yadav: 5M-document classification under ₹1 lakh</title>
-<style>
-@page{size:A4;margin:9mm 11mm 8mm 11mm}
-*{box-sizing:border-box}
-body{margin:0;font:8.7pt/1.28 Inter,"Segoe UI","Liberation Sans",Arial,sans-serif;color:#111;font-feature-settings:"tnum" 1}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:10pt;white-space:nowrap;border-bottom:1.4pt solid #0d3b7a;padding-bottom:2pt;margin-bottom:3pt}
-.top .who{font-size:12pt;font-weight:700;color:#0d3b7a;letter-spacing:.1pt}
-.top .link{font-size:8.3pt;color:#333}
-h1{font-size:13.2pt;line-height:1.15;margin:0 0 1.5pt;font-weight:700}
-.sub{color:#333;font-size:8.3pt;margin-bottom:3pt}
-h2{break-after:avoid;font-size:10pt;margin:4.5pt 0 2pt;font-weight:700;color:#0d3b7a;border-bottom:.6pt solid #c9d6ea;padding-bottom:1pt}
-p{margin:0 0 3pt}
-ul{margin:0 0 3pt;padding-left:11pt}li{margin:0 0 1.6pt}
-b{font-weight:650}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:4pt;margin:2pt 0 3pt}
-.kpi{border:.7pt solid #c9d6ea;border-radius:3pt;padding:3pt 5pt;background:#f5f8fd}
-.kpi .v{font-size:12.5pt;font-weight:700;color:#0d3b7a;line-height:1.1}
-.kpi .l{font-size:8pt;color:#333;line-height:1.25;margin-top:1pt}
-table{border-collapse:collapse;width:100%;font-size:7.8pt;line-height:1.18;margin:1pt 0 3pt}
-th{text-align:left;font-weight:650;border-bottom:.9pt solid #333;padding:1.5pt 3pt;vertical-align:bottom;background:#f2f4f7}
-td{border-bottom:.4pt solid #d5d9de;padding:1.3pt 3pt;vertical-align:top}
-td.n,th.n{text-align:right;white-space:nowrap}
-tr.tot td{font-weight:700;border-top:.9pt solid #333;border-bottom:none}
-tr.sub td{color:#333}
-.cap{font-size:8pt;color:#333;line-height:1.25;margin:0 0 3pt}
-.two{display:grid;grid-template-columns:1fr 1.08fr;gap:8pt;align-items:start}
-.pb{break-before:page}
-code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:7.7pt}
-.ok{color:#156b2e;font-weight:650}.warn{color:#9a4b00;font-weight:650}
-.box{border:.7pt solid #e0c58a;background:#fffaf0;border-radius:3pt;padding:3pt 5pt;margin:2pt 0 3pt}
-</style></head><body>
+<html lang="en"><head><meta charset="utf-8"><title>IDFY Assignment - Mahendra Yadav: approach doc</title>
+<link rel="stylesheet" href="style.css"></head><body class="ap">
 
-<div class="top"><div class="who">IDFY Assignment - Mahendra Yadav</div><div class="link">Prototype: <b>github.com/ymahee363/doc-classifier</b> · <code>python run_all.py</code> regenerates every number</div></div>
-<h1>Classifying 5 million S3 documents for under ₹1,00,000: a cost-aware cascade</h1>
-<div class="sub">Each document stops at the cheapest stage that can be trusted; a budget controller with a hard stop paces spend. All ₹ figures use only the assignment's rates (CPU ₹32/h per 8 vCPU, T4 ₹80/h, A100 ₹320/h, LLM ₹22 / ₹88 per M input / output tokens, S3 ₹0.033 per 1k reads). Measured on 3,600 unseen-layout test documents with a <b>real LLM</b> (Gemini 3.5 Flash-Lite; only its token counts are used, never its price).</div>
+<div class="top"><div class="who">IDFY Assignment - Mahendra Yadav</div><div class="link">Part 3 · Approach doc · code: <b>github.com/ymahee363/doc-classifier</b></div></div>
+<h1>Approach: spend only where a cheaper answer cannot be trusted</h1>
+<div class="sub">5 million mixed-format banking documents, 15 classes, ₹1,00,000 for everything, macro-F1 ≥ 0.85 and recall ≥ 0.90 on critical classes. All ₹ use only the brief's rates.</div>
 
-<div class="kpis">
- <div class="kpi"><div class="v">₹56.7k all-in plan</div><div class="l">for 5M docs, under a hard cap of ₹90k (₹1L minus a ₹10k reserve). Measured running cost: ₹9.3k. The cap holds unless 48% of docs need the text LLM (measured: 0.7%).</div></div>
- <div class="kpi"><div class="v">0.998</div><div class="l">macro-F1, 15 classes (95% CI 0.997–1.000), also 0.998 if every doc sent to review counts as wrong. Harder split: 0.970. Bar 0.85.</div></div>
- <div class="kpi"><div class="v">0.991</div><div class="l">recall of the weakest critical class even counting review docs as missed (Identity; CI 0.981–0.998). Harder split: 0.952. Bar 0.90.</div></div>
- <div class="kpi"><div class="v">0.03% to review</div><div class="l">≈1.4k of 5M docs (≈8 reviewer-hours), each with a reason code; 0.8% on the harder split. Capacity planned for 3%.</div></div>
-</div>
+<h2>1. The approach in one paragraph</h2>
+<p>Most documents in a bank archive are easy: a salary slip says "Salary Slip", a GST return carries a GSTIN and "GSTR-3B". Paying an LLM to read those is waste. So every document enters a <b>cascade</b> and stops at the cheapest stage whose answer can be trusted: free metadata first, then cheap text extraction, then exact rules, then small local models, and only then an LLM (text, or the page image when the text is unreadable), with a human as the last stop. Each stage accepts only when its <b>measured</b> precision for that class clears a target; otherwise it spends more. A <b>budget controller</b> watches spend against a forecast built from the free manifest and turns the expensive stages down, then off, before the cap is at risk. In the prototype, local stages settled 96% of documents; 4.3% reached the LLM and 0.03% a human.</p>
 
-<h2>1. Pipeline: accept the answer, or spend more</h2>
-<svg viewBox="0 0 800 262" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,Arial,sans-serif" style="width:100%;display:block">
-<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#444"/></marker><marker id="g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1a5fb4"/></marker></defs>
-<g font-size="12" fill="#333" text-anchor="middle">
-<rect x="6" y="6" width="186" height="76" rx="5" fill="#fff" stroke="#333"/><text x="99" y="25" font-size="14" font-weight="700" fill="#111">S3 manifest (free)</text><text x="99" y="42">format, size, checksum;</text><text x="99" y="56">forecasts cost per format</text><text x="99" y="74" font-weight="650" fill="#0d3b7a">route by format</text>
-<rect x="206" y="6" width="186" height="76" rx="5" fill="#fff" stroke="#333"/><text x="299" y="25" font-size="14" font-weight="700" fill="#111">T0 Dedup</text><text x="299" y="42">same checksum as a</text><text x="299" y="56">labelled doc → no read</text><text x="299" y="74" font-weight="650" fill="#0d3b7a">settled 4.0%</text>
-<rect x="406" y="6" width="186" height="76" rx="5" fill="#fff" stroke="#333"/><text x="499" y="25" font-size="14" font-weight="700" fill="#111">Extract</text><text x="499" y="42">type from bytes; text layer,</text><text x="499" y="56">else OCR page 1 (2 passes)</text><text x="499" y="74" font-weight="650" fill="#0d3b7a">no / garbled text → vision</text>
-<rect x="606" y="6" width="186" height="76" rx="5" fill="#fff" stroke="#333"/><text x="699" y="25" font-size="14" font-weight="700" fill="#111">T1 Anchor rules</text><text x="699" y="42">regexes kept only if</text><text x="699" y="56">≥99% precise in training</text><text x="699" y="74" font-weight="650" fill="#0d3b7a">1 rule + guards: 18.8%</text>
-<rect x="606" y="112" width="186" height="76" rx="5" fill="#fff" stroke="#333"/><text x="699" y="131" font-size="14" font-weight="700" fill="#111">T2 Fast model</text><text x="699" y="148">word TF-IDF +</text><text x="699" y="162">logistic regression</text><text x="699" y="180" font-weight="650" fill="#0d3b7a">p ≥ τ + guards: 72.7%</text>
-<rect x="406" y="112" width="186" height="76" rx="5" fill="#fff" stroke="#333"/><text x="499" y="131" font-size="14" font-weight="700" fill="#111">T3 Strong local</text><text x="499" y="148">char+word n-gram SVM</text><text x="499" y="162">+ ID regexes (prod: layout)</text><text x="499" y="180" font-weight="650" fill="#0d3b7a">p ≥ τ + guards: 0.2%</text>
-<rect x="206" y="112" width="186" height="76" rx="5" fill="#fff8e6" stroke="#333"/><text x="299" y="131" font-size="14" font-weight="700" fill="#111">T4 LLM / vision LLM</text><text x="299" y="148">2,400-char snippet or page</text><text x="299" y="162">image; cross-checked with T3</text><text x="299" y="180" font-weight="650" fill="#0d3b7a">text 0.7% + vision 3.6%</text>
-<rect x="6" y="112" width="186" height="76" rx="5" fill="#fdecea" stroke="#333"/><text x="99" y="131" font-size="14" font-weight="700" fill="#111">T5 Human review</text><text x="99" y="148">queue with a reason code</text><text x="99" y="162">(unsure, dispute, injection)</text><text x="99" y="180" font-weight="650" fill="#0d3b7a">everything left: 0.03%</text>
-</g>
-<path d="M192 44 H205" stroke="#444" stroke-width="1.3" marker-end="url(#a)"/><path d="M392 44 H405" stroke="#444" stroke-width="1.3" marker-end="url(#a)"/><path d="M592 44 H605" stroke="#444" stroke-width="1.3" marker-end="url(#a)"/>
-<path d="M699 82 V111" stroke="#444" stroke-width="1.3" marker-end="url(#a)"/><text x="705" y="101" font-size="11" fill="#444">no rule</text>
-<path d="M606 150 H593" stroke="#444" stroke-width="1.3" marker-end="url(#a)"/><path d="M406 150 H393" stroke="#444" stroke-width="1.3" marker-end="url(#a)"/><path d="M206 150 H193" stroke="#444" stroke-width="1.3" marker-end="url(#a)"/>
-<rect x="206" y="210" width="586" height="48" rx="5" fill="#e8f0fb" stroke="#1a5fb4"/>
-<text x="499" y="227" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0d3b7a">Budget controller (re-plans every 10k docs)</text>
-<text x="499" y="244" text-anchor="middle" font-size="11.5" fill="#0d3b7a">forecast = spent + manifest × measured ₹/format + LLM rate → sets precision level P · hard stop: LLM off</text>
-<text x="499" y="255" text-anchor="middle" font-size="11.5" fill="#0d3b7a">if money for reading + extracting the rest is at risk</text>
-<path d="M699 210 V190" stroke="#1a5fb4" stroke-width="1.3" marker-end="url(#g)"/><path d="M499 210 V190" stroke="#1a5fb4" stroke-width="1.3" marker-end="url(#g)"/><path d="M299 210 V190" stroke="#1a5fb4" stroke-width="1.3" marker-end="url(#g)"/>
-<text x="6" y="214" font-size="11" fill="#333">Black arrows: not confident</text><text x="6" y="228" font-size="11" fill="#333">enough → escalate. Blue: the</text><text x="6" y="242" font-size="11" fill="#333">share each stage settled (real-</text><text x="6" y="256" font-size="11" fill="#333">LLM run, 3,600 test docs).</text>
-</svg>
+<h2>2. One document's path (illustrative example)</h2>
+<p>A phone photo of a sale deed arrives as <code>IMG_2231.jpg</code>. The manifest says it is a 230 KB image whose checksum is not seen before, so it is read (₹0.000033). Its first bytes confirm JPEG, so page 1 is OCR'd (≈1 vCPU-second, ₹0.0011). The OCR is clean (92% known words), so the local stages try: no anchor rule fires alone, the fast model says Property &amp; Collateral at 0.98, above that class's threshold, and as a critical class it needs no further guard. Accepted, at a total of ≈₹0.0012. Had the photo been blurred, OCR quality would have fallen under 70%, the local models would have been skipped, and the vision LLM would have read the image (₹0.033). Had the LLM and local model disagreed on a critical class, a person would have decided.</p>
 
+<h2>3. Why this shape, and not the obvious alternatives</h2>
 <table>
-<tr><th>Stage</th><th>Accept rule (otherwise escalate)</th><th class="n">Precision</th><th class="n">₹/doc measured → planned</th></tr>
-<tr><td>T0 Dedup</td><td>byte-identical object (manifest checksum) already labelled: reuse the label, no read</td><td class="n">100%</td><td class="n">0</td></tr>
-<tr><td>Extract + OCR gate</td><td>type sniffed from bytes; text layer ≥50 chars, else OCR page 1 (2nd pass if &lt;40 chars). A scan whose OCR has &lt;70% known words goes to the vision LLM, skipping T1–T3</td><td class="n">—</td><td class="n">0.0011/scan → 0.0028</td></tr>
-<tr><td>T1 Anchor rules</td><td>exactly one rule fires; rule ≥99% precise on ≥15 train docs (7 of 12 survive pruning); guards pass</td><td class="n">99.9%</td><td class="n">≈0</td></tr>
-<tr><td>T2 Fast</td><td>top probability ≥ τ(class, P); probability guard and evidence guard pass (§2)</td><td class="n">99.96%</td><td class="n">0.0000001</td></tr>
-<tr><td>T3 Strong</td><td>same rule with its own thresholds</td><td class="n">100% (7 docs)</td><td class="n">0.000001 → 0.00007</td></tr>
-<tr><td>T4 LLM text</td><td>confident, and agrees with T3's top class or no critical class is in the dispute</td><td class="n">100% (24)</td><td class="n">0.0233/call</td></tr>
-<tr><td>T4 vision LLM</td><td>no readable text, or garbled OCR; accept if confident</td><td class="n">97.7% (130)</td><td class="n">0.0332/call</td></tr>
-<tr><td>T5 Human</td><td>LLM unsure, critical class in dispute, injection phrase, corrupt file, or budget hard stop</td><td class="n">—</td><td class="n">labour</td></tr>
+<tr><th>Alternative</th><th>Why it was rejected (brief's rates)</th></tr>
+<tr><td>Send every document to an LLM</td><td>5M × ₹0.0233 (text) = <b>₹1.17L</b>, or × ₹0.0332 (page image) = <b>₹1.66L</b>, before any OCR or storage reads: over budget on its own. LLMs are kept for the 4–28% of documents where they buy accuracy.</td></tr>
+<tr><td>Local models only, no LLM</td><td>Cheapest (≈₹2.9k for 5M) and accurate when it answers, but 4.4% of documents go to people and weakest critical recall falls to 0.937 when review counts as missed. Scanned pages with garbled OCR are where it fails, and those need eyes, human or vision LLM.</td></tr>
+<tr><td>OCR every file, ignore text layers</td><td>Doubles the biggest compute line (≈₹22k instead of ₹11k) for no accuracy gain: 64% of PDFs, and all DOCX, XLSX, PPTX, email and text files, already contain their text.</td></tr>
+<tr><td>One global confidence threshold</td><td>Macro-F1 weights every class equally. One global cut-off is too loose for rare, confusable classes (Class 10 vs Class 12, Identity vs Address) and too strict for easy ones, wasting LLM calls. Thresholds are set per class.</td></tr>
+<tr><td>A large fine-tuned vision model for all</td><td>Needs labelled data that does not exist on day one and GPU time for every page. It is kept as the production upgrade of stage T3 once the pilot has produced labels (budgeted at ₹371 on a T4).</td></tr>
 </table>
 
-<h2>2. Where the thresholds sit, and why</h2>
+<h2>4. Local intelligence used</h2>
 <ul>
-<li><b>Per class, never one global cut-off.</b> τ(class, P) is the lowest calibrated confidence at which <i>held-out</i> precision reaches P. Cross-validation holds out whole layouts (templates), so τ reflects unseen layouts; one pseudo-error is added, and a class with &lt;5 supporting docs never auto-accepts.</li>
-<li><b>P starts at 0.97, floor 0.93; critical classes never below 0.97.</b> Macro-F1 weights all 15 classes equally, so one rare class with false positives fails the bar; the floor keeps precision far above 0.85 when the controller economises.</li>
-<li><b>Critical-recall guard.</b> A non-critical label is accepted only while every critical class has p &lt; g, with g the largest value losing ≤0.3% of critical docs on held-out data (fitted 0.12–0.19). Critical (assumed, one config line): Legal Contract, Proof of Identity, ITR, Property &amp; Collateral, GST.</li>
-<li><b>Escalation ceiling.</b> Raising P sends a new band of docs to the LLM. A level is allowed only if the cross-checked LLM gets <i>more of that band right automatically</i> than the local model did; docs it routes to review count as not correct, so spend must buy correct labels, not queue. With real Gemini on the training set the first band fails, so the ceiling is the 0.93 floor: escalating more adds cost, not accuracy.</li>
-<li><b>Evidence guard.</b> Probabilities alone missed critical docs on paraphrased text, so a non-critical label is also never auto-accepted while the text carries a critical class's anchor phrase (e.g. "sale deed", "GSTR-3B"), and a rule is overruled when the fast model clearly disagrees. Cost on training data: 0.3% more escalations.</li>
-<li><b>OCR-quality gate (0.7), fitted on training scans only.</b> Quality = share of OCR'd words (4+ letters) found in the training vocabulary. Below 0.7 the fast model's out-of-fold accuracy is 26–60%; at or above it, 99–100%. 7% of training scans fall below. Those pages skip the local models (which label garbage confidently) and the vision LLM reads the image.</li>
+<li><b>The free manifest does real work.</b> Checksums find byte-identical copies (4% of objects) that are labelled without being read. Format and size give a cost forecast per format before a rupee is spent, which is what the budget controller runs on.</li>
+<li><b>Type from content, not from the name.</b> The first bytes decide whether a file is a PDF, image, Office file, Outlook MSG, ZIP or plain text, so mislabelled extensions are still handled. A ZIP is unpacked and its main document classified; an MSG is read through its subject, body and attachment names.</li>
+<li><b>Cheap-first extraction.</b> Use the embedded text layer when there is one; OCR only page 1 (document type is almost always decidable from page 1, and OCR cost grows with pages); run a stronger second OCR pass only when the first returns almost nothing.</li>
+<li><b>An OCR-quality gate.</b> If fewer than 70% of OCR'd words are real words from the training vocabulary, the text is garbage: on training scans the local model is right only 26–60% of the time below that line and 99–100% above it. Those pages skip the local models (which label garbage confidently) and go straight to the vision LLM.</li>
+<li><b>Indian banking priors.</b> Regex anchors for PAN, Aadhaar, GSTIN, IFSC, CIN, masked card numbers and phrases such as "sale deed" or "Form 16". A rule is kept only if it was ≥99% precise on at least 15 training documents (7 of 12 survived).</li>
+<li><b>Teacher → student, and learning during the run.</b> In production the LLM labels a 20k-document pilot (3k checked by people); the cheap local models train on those labels and take over the bulk. Reviewer and LLM answers retrain them every 500k documents, so the share needing the LLM falls as the run goes on.</li>
 </ul>
 
-<h2>3. Local intelligence used</h2>
+<h2>5. Reasoning about accuracy: how the bars are protected</h2>
 <ul>
-<li><b>Free manifest:</b> checksum dedup (4% of objects: no read, no compute), format routing, per-format cost forecasting. <b>Content sniffing:</b> type read from the first bytes, so mislabelled files are still processed.</li>
-<li><b>Cheap-first extraction:</b> 64% of PDFs have a text layer and skip OCR; OCR reads page 1 only, with a stronger second pass only on failure; the OCR-quality gate sends unreadable scans straight to the vision LLM.</li>
-<li><b>Teacher → student:</b> in production the LLM labels a 20k pilot (3k human-verified) and the local models train on it; here rules and local models settle 91.7% of docs (95.7% with dedup) at ≈₹0.0006/doc, almost all of it OCR.</li>
-<li><b>Indian priors:</b> PAN, Aadhaar, GSTIN, IFSC, CIN and masked-card patterns; explicit policy that a page showing a residential address is Proof of Address. <b>Learning in-run:</b> reviewer and LLM labels retrain T2/T3 every 500k docs.</li>
+<li><b>Thresholds come from data, per class.</b> For each class and precision target P, τ is the lowest confidence at which out-of-fold precision reaches P. The folds hold out whole document <i>layouts</i>, so τ reflects documents the model has never seen. P starts at 0.97, never drops below 0.93, and never below 0.97 for critical classes.</li>
+<li><b>Critical classes get three extra locks.</b> (1) A non-critical label is refused while any critical class still has a meaningful probability. (2) A non-critical label is refused while the text contains a critical class's anchor phrase. (3) If the LLM and the local model disagree and a critical class is involved, a person decides. Critical classes are assumed to be Legal Contract, Proof of Identity, ITR, Property &amp; Collateral and GST; changing them is one line of config.</li>
+<li><b>The LLM must earn its calls.</b> Before raising P (which sends more documents to the LLM), the system checks on training data that the LLM gets more of that extra band right than the local model already did. With real Gemini it did not, so P stays at the floor and money is not spent on documents the local model already handles.</li>
+<li><b>Honest scoring.</b> Every result is reported twice: assuming reviewers label correctly, and strictly, counting every document sent to review as wrong. Strict main-set results: macro-F1 0.998, weakest critical recall 0.991; on a deliberately harder split, 0.965 and 0.952. All clear the bars.</li>
 </ul>
 
-<h2 class="pb">4. Budget proof for 5M documents: all-in, conservative, hard cap ₹90k</h2>
-<div class="two"><div>
+<h2>6. Reasoning about cost: why ₹1 lakh is never at risk</h2>
+<ul>
+<li><b>Measured, then planned pessimistically.</b> The prototype measured ₹9.3k for 5M documents. The plan assumes a messier real archive: 30× the measured text-LLM rate, 2.2× the vision rate, 4× the OCR time, plus orchestration, retries, retraining, a pilot, a drift audit and 15% overhead: <b>₹56.7k all-in</b>.</li>
+<li><b>Hard cap at ₹90k, 10% reserve.</b> Every 10k documents the controller forecasts final spend from what is spent plus remaining documents per format × measured cost. If the forecast passes ₹90k it sends fewer documents to the LLM; if the money needed just to read and extract the rest is at risk, LLM calls stop and those documents go to review. In the worst case (60% scans, OCR 5× slower, no duplicates) the unavoidable cost is ₹54.1k and the LLM is rationed to the ₹35.9k left.</li>
+<li><b>Tested, not argued:</b> 160 runs with random document orders and mid-run shocks (OCR 4× slower, LLM price 3×, LLM accuracy dropping to 0.70): none went over budget.</li>
+</ul>
+
+<h2>7. What the prototype measured</h2>
 <table>
-<tr><th>Line item</th><th>Basis (assignment rates only)</th><th class="n">₹</th></tr>
-<tr><td>S3 reads</td><td>5.0M GETs × ₹0.033/1k</td><td class="n">165</td></tr>
-<tr><td>Text extraction</td><td>2.50M digital docs × 0.25 vCPU-s (36× measured) at ₹32/h per 8 vCPU</td><td class="n">694</td></tr>
-<tr><td>OCR</td><td>2.50M scans × 1.25 pages × 2.0 vCPU-s × 1.6 for Hindi+English = 4.0 vCPU-s per scan (4× measured)</td><td class="n">11,111</td></tr>
-<tr><td>Email attachments</td><td>half of 250k emails carry a document to extract or OCR</td><td class="n">312</td></tr>
-<tr><td>Local models</td><td>T3 as a layout model on a T4 (₹80/h) at 150 docs/s, half the docs; T2 on CPU</td><td class="n">371</td></tr>
-<tr><td>LLM, text</td><td>20% of docs (30× measured) × (1,000 in × ₹22/M + 15 out × ₹88/M) = ₹0.0233</td><td class="n">23,320</td></tr>
-<tr><td>LLM, vision</td><td>8% of docs (2.2× measured) × (1,443 in + 17 out tokens, counted by Gemini) = ₹0.0332; page rendering ₹22</td><td class="n">13,319</td></tr>
-<tr><td>Pilot + drift audit</td><td>20k pilot docs (2,000-token LLM calls, re-extraction) + LLM re-check of a random 1% (50k)</td><td class="n">2,101</td></tr>
-<tr><td>LLM retries</td><td>2% of all LLM tokens re-sent after errors</td><td class="n">774</td></tr>
-<tr><td>Training</td><td>3 T4-hours + 5 CPU-box-hours, plus 10 in-run retrains (0.5 h T4 + 0.5 h CPU each)</td><td class="n">960</td></tr>
-<tr><td>Orchestrator</td><td>1 CPU box (queue, controller, retries) for 48 h × ₹32</td><td class="n">1,536</td></tr>
-<tr><td>Overhead</td><td>+15% on processing CPU and GPU time (idle, boot, failed batches)</td><td class="n">2,025</td></tr>
-<tr class="tot"><td colspan="2">All-in planned total (measured running cost: ₹9,279)</td><td class="n">56,688</td></tr>
-<tr class="sub"><td colspan="2">Hard cap enforced by the controller (₹1L − 10% reserve)</td><td class="n">90,000</td></tr>
-<tr class="sub"><td colspan="2">Headroom under the cap</td><td class="n">33,312</td></tr>
+<tr><th>Test set (real Gemini LLM)</th><th class="n">Macro-F1 (strict)</th><th class="n">Weakest critical recall (strict)</th><th class="n">To review</th><th class="n">₹ per doc</th><th class="n">₹ for 5M</th></tr>
+<tr><td>3,600 documents on unseen layouts</td><td class="n"><b>0.998</b></td><td class="n"><b>0.991</b></td><td class="n">0.03%</td><td class="n">0.00186</td><td class="n">9,279</td></tr>
+<tr><td>1,200 harder documents (paraphrased, stapled pages, heavier blur)</td><td class="n"><b>0.965</b></td><td class="n"><b>0.952</b></td><td class="n">0.8%</td><td class="n">0.00341</td><td class="n">17,046</td></tr>
+<tr><td>Bar set by the brief</td><td class="n">≥ 0.85</td><td class="n">≥ 0.90</td><td class="n">report it</td><td class="n"></td><td class="n">≤ 1,00,000</td></tr>
 </table>
-</div><div>
-<p><b>Break-even.</b> All lines except LLM text cost ₹32.9k, leaving ₹57.1k of the ₹90k cap: 2.4M text calls, i.e. <b>48% of all docs</b> could go to the text LLM before the cap binds (measured: 0.7% text, 3.6% vision). If no external API is allowed, a self-hosted open model on an A100 (₹320/h) costs ≈₹3.6k per 1M calls at 25 calls/s.</p>
-<p><b>Controller.</b> Docs run in random order. Every 10k docs it forecasts final spend = spent + Σ<sub>format</sub> remaining objects (free manifest) × measured ₹/doc + remaining × recent LLM ₹/doc. Over ₹90k → lower P one step (fewer LLM calls); under 80% of it → raise P, up to the ceiling. <b>Hard stop:</b> if money to read and extract the rest is at risk, LLM calls switch off and those docs go to review, so spend cannot pass ₹90k.</p>
-<p><b>Tested, not just argued:</b> 160 runs (20 random orders × 4 mid-run shocks: OCR ×4 with all scans late, LLM price ×3, LLM accuracy 0.90→0.70, all three) at a tight budget of 1.25× the measured unavoidable cost: <span class="ok">0 over budget</span>. <span class="warn">Honest limit:</span> with the ceiling at the floor the hard stop does the work, and it covers cost surprises smaller than the reserve.</p>
-<p><b>Worst case: spend still ≤ ₹90k.</b> Unavoidable cost if everything goes wrong (60% scans, OCR 5× slower + Hindi pack, no duplicates, T3 on all docs, 4-day orchestrator, 3× training, 30% overhead): <b>₹54.1k</b>. The LLM is the only optional line: if every doc wanted it, it would cost ₹1.17L (text) to ₹1.66L (vision), so the hard stop rations it to the ₹35.9k left (≈1.1M docs) and the rest go to review. The ₹10k reserve covers a late surprise that beats the forecast; random order surfaces cost surprises in the first 10k docs. <b>Timing:</b> 20 CPU boxes + LLM at 50 req/s, under a day.</p>
-</div></div>
+<p>The biggest lesson came from the real LLM: in the first run it was right on only 43% of the <i>text</i> it was sent but 100% on page images, because that text was garbled OCR. That finding produced the OCR-quality gate (§4), which lifted strict critical recall on the harder set from 0.878 to 0.952. MSG, CSV and ZIP files, which the brief lists but the corpus lacked, were checked separately: 120 converted documents, no wrong labels.</p>
 
-<h2>5. Prototype: what was built and what it measured</h2>
-<p><b>Corpus.</b> 7,860 synthetic Indian banking documents written as real files in 11 formats at the manifest's shares, classes at archive shares (1–14%): 3,000 train; 3,600 test on <i>unseen layouts</i> (4% duplicates, rotated/blurred/noisy scans, 15% without title, 20% with text from a confusable class); a <b>harder</b> 1,200 (paraphrase, 30% no title, 35% cross-class text, 15% stapled pages); 60 <b>adversarial</b> prompt-injection docs. QA found 0 layout, file or text overlap between train and test. MSG, CSV and ZIP (in the brief, not in the corpus): 120 converted test docs, 0 wrong labels (<code>results/format_check.md</code>). <b>Measured:</b> OCR (Tesseract 5.4, one thread), every model, threshold, timing and ₹. <b>LLM:</b> real Gemini via an OpenAI-compatible client with retries, a spend cap and a replayable answer cache.</p>
-<table>
-<tr><th>Scenario</th><th class="n">Macro-F1 e2e / strict</th><th class="n">Weakest critical recall e2e / strict</th><th class="n">Review</th><th class="n">₹/doc</th><th class="n">5M</th></tr>
-<tr><td><b>Main: 3,600 unseen-layout docs, real Gemini</b></td><td class="n"><b>0.998 / 0.998</b></td><td class="n"><b>0.993 / 0.991</b></td><td class="n">0.03%</td><td class="n">0.00186</td><td class="n">₹9,279</td></tr>
-<tr><td><b>Harder 1,200 (paraphrased, stapled pages), real Gemini</b></td><td class="n"><b>0.970 / 0.965</b></td><td class="n"><b>0.966 / 0.952</b></td><td class="n">0.8%</td><td class="n">0.00341</td><td class="n">₹17,046</td></tr>
-<tr><td>Adversarial 60 (half phrased to evade the regex guard), real Gemini</td><td colspan="5"><span class="ok">0 auto-labelled as the injected class</span>, with or without the regex guard; sent directly, Gemini followed 1 of 60</td></tr>
-<tr><td>No LLM at all (local tiers + human)</td><td class="n">0.999 / 0.974</td><td class="n">1.000 / 0.937</td><td class="n">4.4%</td><td class="n">0.00057</td><td class="n">₹2,857</td></tr>
-<tr><td>Simulated LLM at accuracy 0.80 and 0.95 (sensitivity)</td><td class="n">0.996 / 0.993, 0.997 / 0.994</td><td class="n">0.996 / 0.983 (both)</td><td class="n">0.6 / 0.4%</td><td class="n">0.00141</td><td class="n">₹7,033</td></tr>
-<tr><td>Degraded text (35% of words dropped, 3% character noise)</td><td class="n">0.980 / 0.969</td><td class="n">0.968 / 0.936</td><td class="n">1.7%</td><td class="n">0.00370</td><td class="n">₹18,495</td></tr>
-</table>
-<div class="cap"><b>e2e</b>: reviewers label queued docs correctly. <b>strict</b>: every queued doc counted as wrong (lower bound). CIs: 1,000 bootstrap resamples. All six pass/fail bars (<code>src/verify.py</code>, fixed before the real-LLM run) pass: F1, critical recall, ₹ for 5M, review share, 0 injections, 0 over-budget stress runs.</div>
+<h2>8. What is uncertain, and how production handles it</h2>
 <ul>
-<li><b>What the real LLM taught us.</b> In the first real run Gemini was right on only 43% of escalated <i>text</i> docs but 100% on page images: the text was garbled OCR, which the fast model also labelled confidently. The train-fitted OCR gate (§2) now sends such scans to the vision LLM: Gemini is 24/24 on text and 97.7% (n=130) on images, and harder-split strict critical recall rose from <b>0.878 without the gate to 0.952</b>.</li>
-<li><b>Where it goes wrong:</b> 5 wrong in 3,599 automatic labels (0.14%): Proof of Identity → Address 3 (an Aadhaar page can be both: the client must sign off the policy), credit-card → loan application 1, Class 12 → Class 10 1. Weakest class: Class 12 Marksheet, F1 0.994. Every error is listed with its cause in <code>results/errors.md</code>.</li>
-<li><b>Ablations, reported even when unflattering</b> (simulated LLM; baseline F1 0.994): without the OCR gate F1 0.990, strict critical recall 0.962 (harder split 0.878) but 30% cheaper; without the evidence guard F1 0.992; without anchor rules 0.995 at the same cost and without the probability guard 0.991 at +4% cost, so neither pays on clean text; both stay as switches for the pilot. T3 settles 0.2% (7 docs, all correct).</li>
+<li><b>Real documents are messier than synthetic ones.</b> The prototype's 7,860 documents are generated. Before the full run, a 20k pilot refits the thresholds and people audit 3,000 stratified automatic labels (±1.5% at 95% confidence); every class must clear the bars or the run does not start.</li>
+<li><b>Ambiguous policy needs the client.</b> An Aadhaar card is both identity and address proof; 3 of the 5 automatic errors were exactly this. The bank's labelling policy decides it, not the model.</li>
+<li><b>Privacy and prompt injection.</b> Only a 2,400-character snippet or a page image leaves the bank's network, to an India-hosted, zero-retention endpoint. The LLM may only answer a class number in JSON; any text that tries to steer it sends the document to review. On 60 adversarial documents, none was auto-labelled as the attacker's class.</li>
+<li><b>Drift.</b> A 1% random LLM re-check runs throughout; a class whose agreement drops 3 points has its threshold tightened.</li>
 </ul>
-
-<h2>6. Limits, and how production closes them</h2>
-<ul>
-<li><b>Synthetic documents are cleaner than a real archive.</b> The harder split (paraphrase, stapled pages, heavier blur) still clears both bars even counting review as missed (0.970 F1, 0.952 recall), and the plan assumes 30× the measured text-LLM rate, 2.2× the vision rate and 4× the OCR time. <b>Go/no-go gate:</b> fit thresholds on the 20k pilot, then reviewers audit 3,000 stratified auto-labels (±1.5% at 95%); every class must clear the bars. A real-document check harness (<code>realset/</code>, Wilson intervals) is ready for public specimens.</li>
-<li><b>Drift:</b> a 1% LLM audit watches agreement; a class that drops 3 points gets P raised one level (the controller sees cost, not accuracy).</li>
-<li><b>PII and prompt injection:</b> only a 2,400-char snippet or a 768-px page image leaves the VPC, to an India-hosted, zero-retention endpoint (DPDP/RBI). Replies must be a class id in JSON; steering text and critical disputes go to review.</li>
-<li><b>Human review is labour outside the ₹1L</b> (the brief gives no rate for it): ≈1.4k docs (0.03%), ≈8 reviewer-hours at 20 s each; capacity is planned for 3% (833 h) in case real documents are harder.</li>
-</ul>
-<div class="box"><b>Verify in about 3 minutes, free, no API key:</b> <code>git clone https://github.com/ymahee363/doc-classifier</code> → <code>pip install -r requirements.txt</code> → set <code>LLM_API_URL=replay</code>, <code>LLM_MODEL=gemini-3.5-flash-lite</code> → <code>python run_all.py --skip-data</code> replays the recorded Gemini answers, regenerates every table and ends with <code>verify.py</code> printing the six bars. 26 unit tests in <code>tests/</code>.</div>
 </body></html>

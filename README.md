@@ -1,6 +1,6 @@
 # doc-classifier: a cost-aware cascade for classifying 5M S3 documents under ₹1,00,000
 
-**IDFY Assignment - Mahendra Yadav.** Submission doc: [`IDFY_Assignment_Mahendra_Yadav.pdf`](IDFY_Assignment_Mahendra_Yadav.pdf) (two pages; source `doc/approach.html`).
+**IDFY Assignment - Mahendra Yadav.** Submission: [`IDFY_Assignment_Mahendra_Yadav.pdf`](IDFY_Assignment_Mahendra_Yadav.pdf), 4 pages: **Part 1** pipeline design (flowchart, accept rule per stage, thresholds), **Part 2** working prototype (how to run, measured accuracy and cost, budget proof), **Part 3** the two-page approach doc ([`doc/approach.pdf`](doc/approach.pdf) on its own). Sources: `doc/design_prototype.html`, `doc/approach.html`, `doc/style.css`; rebuild with `cd doc && python build_pdf.py`.
 
 This is the working prototype behind that doc. It builds a representative sample of the bucket as real files (11 formats, real OCR), runs the full cascade on it, and reports the accuracy it achieves and the cost per document it incurs, then checks both against the brief's bars.
 
